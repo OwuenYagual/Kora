@@ -33,7 +33,10 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           storageAccessProvider.overrideWithValue(
-            DriftStorageAccess(() => opening.future),
+            DriftStorageAccess(
+              () => opening.future,
+              releaseDatabase: () async {},
+            ),
           ),
         ],
       );
@@ -128,6 +131,118 @@ void main() {
     expect(container.read(startupControllerProvider), StartupState.checking);
     container.dispose();
   });
+
+  testWidgets(
+    'two retry presses share one opening and ignore the expired result',
+    (tester) async {
+      final access = _ControlledAccess();
+      final container = ProviderContainer(
+        overrides: [storageAccessProvider.overrideWithValue(access)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(startupControllerProvider.notifier);
+
+      await tester.pump(const Duration(seconds: 10));
+      expect(container.read(startupControllerProvider), StartupState.timedOut);
+      controller.retry();
+      controller.retry();
+      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(access.checks, hasLength(1));
+
+      access.checks.first.complete(StorageAccessResult.confirmed);
+      await tester.pump();
+      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(access.checks, hasLength(1));
+      expect(access.releases, hasLength(1));
+      access.releases.single.complete();
+      await tester.pump();
+      expect(access.checks, hasLength(2));
+      expect(container.read(startupControllerProvider), StartupState.checking);
+
+      access.checks.last.complete(StorageAccessResult.confirmed);
+      await tester.pump();
+      expect(
+        container.read(startupControllerProvider),
+        StartupState.accessConfirmed,
+      );
+      expect(access.releases, hasLength(1));
+    },
+  );
+
+  testWidgets('release time counts toward the new deadline', (tester) async {
+    final access = _ControlledAccess();
+    final container = ProviderContainer(
+      overrides: [storageAccessProvider.overrideWithValue(access)],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(startupControllerProvider.notifier);
+
+    access.checks.single.complete(StorageAccessResult.writeUnavailable);
+    await tester.pump();
+    expect(
+      container.read(startupControllerProvider),
+      StartupState.writeUnavailable,
+    );
+    controller.retry();
+    await tester.pump(const Duration(milliseconds: 9999));
+    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(access.checks, hasLength(1));
+    expect(access.releases, hasLength(1));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(container.read(startupControllerProvider), StartupState.timedOut);
+
+    access.releases.single.complete();
+    await tester.pump();
+    expect(access.checks, hasLength(1));
+
+    controller.retry();
+    await tester.pump();
+    // A completed release can be reused before a fresh check.
+    expect(access.releases, hasLength(1));
+    expect(access.checks, hasLength(2));
+    access.checks.last.complete(StorageAccessResult.readUnavailable);
+    await tester.pump();
+    expect(
+      container.read(startupControllerProvider),
+      StartupState.readUnavailable,
+    );
+    access.releases.last.complete();
+    await tester.pump();
+  });
+
+  testWidgets('a failed release is retried before opening storage again', (
+    tester,
+  ) async {
+    final access = _ControlledAccess();
+    final container = ProviderContainer(
+      overrides: [storageAccessProvider.overrideWithValue(access)],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(startupControllerProvider.notifier);
+
+    access.checks.single.complete(StorageAccessResult.writeUnavailable);
+    await tester.pump();
+    access.releases.single.completeError(StateError('close failed'));
+    await tester.pump();
+    expect(
+      container.read(startupControllerProvider),
+      StartupState.writeUnavailable,
+    );
+
+    controller.retry();
+    await tester.pump();
+    expect(access.releases, hasLength(2));
+    expect(access.checks, hasLength(1));
+    access.releases.last.complete();
+    await tester.pump();
+    expect(access.checks, hasLength(2));
+    access.checks.last.complete(StorageAccessResult.confirmed);
+    await tester.pump();
+    expect(
+      container.read(startupControllerProvider),
+      StartupState.accessConfirmed,
+    );
+  });
 }
 
 class _PendingWrite implements StorageAccess {
@@ -138,5 +253,27 @@ class _PendingWrite implements StorageAccess {
   Future<StorageAccessResult> check() {
     waitingForCommit.complete();
     return commit.future;
+  }
+
+  @override
+  Future<void> release() async {}
+}
+
+class _ControlledAccess implements StorageAccess {
+  final checks = <Completer<StorageAccessResult>>[];
+  final releases = <Completer<void>>[];
+
+  @override
+  Future<StorageAccessResult> check() {
+    final check = Completer<StorageAccessResult>();
+    checks.add(check);
+    return check.future;
+  }
+
+  @override
+  Future<void> release() {
+    final release = Completer<void>();
+    releases.add(release);
+    return release.future;
   }
 }

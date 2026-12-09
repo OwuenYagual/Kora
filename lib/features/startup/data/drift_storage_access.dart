@@ -6,9 +6,16 @@ import '../../../core/storage/app_database.dart';
 import '../domain/storage_access.dart';
 
 class DriftStorageAccess implements StorageAccess {
-  const DriftStorageAccess(this._openDatabase);
+  const DriftStorageAccess(
+    this._openDatabase, {
+    required Future<void> Function() releaseDatabase,
+  }) : _releaseDatabase = releaseDatabase;
 
   final Future<AppDatabase> Function() _openDatabase;
+  final Future<void> Function() _releaseDatabase;
+
+  @override
+  Future<void> release() => _releaseDatabase();
 
   @override
   Future<StorageAccessResult> check() async {

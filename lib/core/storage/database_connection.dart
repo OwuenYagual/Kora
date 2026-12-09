@@ -13,21 +13,25 @@ class DatabaseSession {
 
   final Future<Directory> Function() _supportDirectory;
   Future<AppDatabase>? _connection;
+  AppDatabase? _database;
+  Future<void>? _releasing;
   Future<void>? _closing;
 
   Future<AppDatabase> open() async {
+    while (_releasing != null) {
+      await _releasing;
+    }
     _ensureActive();
     return _connection ??= _open();
   }
 
   Future<AppDatabase> _open() async {
-    AppDatabase? db;
     try {
       final directory = await Future.sync(_supportDirectory);
       final file = File.fromUri(directory.uri.resolve('kora.sqlite'));
       final existed = await file.exists();
       _ensureActive();
-      db = AppDatabase(
+      final db = AppDatabase(
         NativeDatabase.createInBackground(
           file,
           setup: (sqlite) {
@@ -42,6 +46,7 @@ class DatabaseSession {
           },
         ),
       );
+      _database = db;
       // Open eagerly and check the foundation table without reading user data.
       await db
           .customSelect('SELECT id, probe_bit FROM storage_probe LIMIT 0')
@@ -49,7 +54,7 @@ class DatabaseSession {
       _ensureActive();
       return db;
     } catch (_) {
-      await db?.close();
+      await _closeDatabase();
       _connection = null;
       rethrow;
     }
@@ -59,16 +64,27 @@ class DatabaseSession {
     if (_closing != null) throw StateError('Database session is closed');
   }
 
-  Future<void> close() => _closing ??= _close();
+  /// Closes the current connection while keeping the session reusable.
+  Future<void> release() => _releasing ??= _release();
 
-  Future<void> _close() async {
-    final AppDatabase? db;
+  Future<void> _release() async {
     try {
-      db = await _connection;
-    } catch (_) {
-      // A failed open already closed its connection.
-      return;
+      try {
+        await _connection;
+      } catch (_) {
+        // Opening may have failed before its connection could be closed.
+      }
+      await _closeDatabase();
+      _connection = null;
+    } finally {
+      _releasing = null;
     }
-    await db?.close();
   }
+
+  Future<void> _closeDatabase() async {
+    await _database?.close();
+    _database = null;
+  }
+
+  Future<void> close() => _closing ??= release();
 }

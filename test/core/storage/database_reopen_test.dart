@@ -84,6 +84,30 @@ void main() {
   });
 
   test(
+    'release closes the old connection and keeps the session reusable',
+    () async {
+      final session = newSession();
+      final first = await session.open();
+      await first.customStatement('UPDATE storage_probe SET probe_bit = 1');
+
+      final releasing = session.release();
+      final reopening = session.open();
+      await releasing;
+      final second = await reopening;
+      expect(second, isNot(same(first)));
+      await expectLater(
+        first.customSelect('SELECT 1').get(),
+        throwsA(anything),
+      );
+      expect(
+        (await second.select(second.storageProbe).getSingle()).probeBit,
+        1,
+      );
+      expect(await session.open(), same(second));
+    },
+  );
+
+  test(
     'an invalid file is preserved and an open failure can be retried',
     () async {
       final original = List<int>.generate(256, (i) => i);

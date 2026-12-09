@@ -60,7 +60,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** con reloj controlado, el intento sigue pendiente a los 9999 ms y vence a los 10 000 ms. Si se confirma un fallo antes, se conserva su causa específica.
 
-- [ ] **T13 · Aislar reintentos y resultados tardíos** · 30 min · [RF-06] [RF-07]
+- [x] **T13 · Aislar reintentos y resultados tardíos** · 30 min · [RF-06] [RF-07]
 
   **Hecho cuando:** dos pulsaciones durante un reintento producen una sola apertura. Completar el intento anterior fuera de plazo no abre Inicio ni cierra la conexión vigente. La liberación del recurso anterior cuenta dentro del nuevo plazo.
 

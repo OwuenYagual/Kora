@@ -16,7 +16,7 @@ void main() {
 
     setUp(() {
       db = AppDatabase(NativeDatabase.memory());
-      access = DriftStorageAccess(() async => db);
+      access = DriftStorageAccess(() async => db, releaseDatabase: db.close);
       addTearDown(db.close);
     });
 
@@ -113,7 +113,10 @@ void main() {
       );
       addTearDown(fresh.close);
       expect(
-        await DriftStorageAccess(() async => fresh).check(),
+        await DriftStorageAccess(
+          () async => fresh,
+          releaseDatabase: fresh.close,
+        ).check(),
         StorageAccessResult.writeUnavailable,
       );
     });
@@ -135,7 +138,10 @@ void main() {
       );
       addTearDown(fresh.close);
       expect(
-        await DriftStorageAccess(() async => fresh).check(),
+        await DriftStorageAccess(
+          () async => fresh,
+          releaseDatabase: fresh.close,
+        ).check(),
         StorageAccessResult.writeUnavailable,
       );
     },

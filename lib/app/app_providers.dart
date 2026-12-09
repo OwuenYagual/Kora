@@ -15,7 +15,8 @@ final databaseSessionProvider = Provider<DatabaseSession>((ref) {
 });
 
 final storageAccessProvider = Provider<StorageAccess>((ref) {
-  return DriftStorageAccess(ref.watch(databaseSessionProvider).open);
+  final session = ref.watch(databaseSessionProvider);
+  return DriftStorageAccess(session.open, releaseDatabase: session.release);
 });
 
 final appearanceRepositoryProvider = Provider<AppearanceRepository>((ref) {
