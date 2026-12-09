@@ -19,11 +19,11 @@
 - **Base de datos (Drift y PostgreSQL):** `snake_case` para tablas, columnas e índices.
 
 ## Reglas operativas
-- **Jerarquía de verdad:** Lee `docs/constitution.md` y la spec activa (`spec.md`, `design.md`, `tasks.md`) antes de planificar o tocar código. `docs/constitution.md` prevalece sobre cualquier otro documento.
+- **Jerarquía de verdad:** Lee `docs/constitution.md` y la spec activa (`spec.md`, `plan.md`, `tasks.md`) antes de planificar o tocar código. `docs/constitution.md` prevalece sobre cualquier otro documento.
 - **Anclaje SDD (No Spec, No Code):** Prohibido crear o modificar archivos en `lib/` o `supabase/migrations/` sin una especificación aprobada (`APPROVED` o `IN_PROGRESS`) y una tarea pendiente (`- [ ]`) en `tasks.md`.
-- **Cero deriva silenciosa (*Zero Silent Drift*):** Si encuentras una contradicción técnica con `constitution.md`, `spec.md` o `design.md`, detente inmediatamente, documenta el conflicto y espera confirmación humana antes de escribir código.
-- **Diseño de interfaz:** Consulta la skill de diseño móvil instalada en `.codex/skills/` al redactar la sección de UI en `design.md` o implementar vistas en `lib/features/{feature}/presentation/`.
-- **Entorno y manifiestos:** No añadas paquetes en `pubspec.yaml`, alteres `AndroidManifest.xml` / `Info.plist` ni edites migraciones SQL ya aplicadas sin aprobación explícita en `design.md`.
+- **Cero deriva silenciosa (*Zero Silent Drift*):** Si encuentras una contradicción técnica con `constitution.md`, `spec.md` o `plan.md`, detente inmediatamente, documenta el conflicto y espera confirmación humana antes de escribir código.
+- **Diseño de interfaz:** Consulta la skill de diseño móvil instalada en `.agents/skills/` al redactar la sección de UI en `plan.md` o implementar vistas en `lib/features/{feature}/presentation/`.
+- **Entorno y manifiestos:** No añadas paquetes en `pubspec.yaml`, alteres `AndroidManifest.xml` / `Info.plist` ni edites migraciones SQL ya aplicadas sin aprobación explícita en `plan.md`.
 - **Pruebas tácticas:** Prueba repositorios Drift y cursores de sincronización usando SQLite en memoria (`NativeDatabase.memory()`, sin mockear consultas SQL), usa *stubs* de *platform channels* para `flutter_local_notifications` y cubre casos borde de fechas en recurrencias (cambios de zona horaria, fin de mes/año y límite de ventana móvil).
 
 ## Control de versiones (Git)
