@@ -8,7 +8,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 1. Base del proyecto
 
-- [ ] **T01 · Registrar las dependencias autorizadas** · 20 min · [RF-01] [RF-03] [RF-05] [RF-06]
+- [x] **T01 · Registrar las dependencias autorizadas** · 20 min · [RF-01] [RF-03] [RF-05] [RF-06]
 
   **Hecho cuando:** `spec.md` recoge la aprobación explícita de los paquetes adicionales enumerados en `plan.md`, antes de incorporarlos al manifiesto.
 

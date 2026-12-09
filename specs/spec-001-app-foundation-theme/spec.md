@@ -40,6 +40,12 @@ Personas que utilizarán Kora para llevar el control sanitario y de higiene de s
 - **Legibilidad y acceso.** **Cuando** la persona amplíe el texto hasta el máximo admitido por el dispositivo, **Kora deberá** permitir leer íntegros los mensajes y las etiquetas, identificar las selecciones y activar todos los controles de Inicio, Ajustes, esperas y avisos. Se admite desplazamiento vertical. La sección activa y el tema seleccionado deberán distinguirse mediante una señal adicional al color.
 - **Autonomía local.** **Cuando** el dispositivo esté en modo avión, **Kora deberá** permitir desde la primera apertura las mismas operaciones de navegación, elección de apariencia, guardado y recuperación que con conexión, siempre que se cumplan sus condiciones de acceso local.
 
+### Dependencias autorizadas
+
+Para SPEC-001 quedan aprobadas las dependencias de ejecución de Flutter y Material 3 previstas en el plan, junto con `flutter_riverpod` para el estado, `drift` para SQLite, `path_provider` para localizar el directorio privado, y `flutter_localizations` e `intl` para los textos en español. [RF-01] [RF-03] [RF-05] [RF-06]
+
+Para desarrollo se aprueban `flutter_test` para pruebas, y `drift_dev` y `build_runner` para generar el acceso a datos. La localización se genera con `gen-l10n`, herramienta del SDK. Las versiones se fijarán en el archivo de bloqueo al configurar el manifiesto, de acuerdo con la sección 6 de [plan.md](plan.md).
+
 ## Casos límite
 
 | Escenario | Resultado observable |
