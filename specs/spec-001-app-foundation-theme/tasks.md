@@ -46,7 +46,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** una escritura confirmada guarda elección y fecha UTC en milisegundos; una fallida conserva ambas anteriores. Una prueba guarda `dark`, cierra la conexión y recupera `dark` al reabrir el archivo.
 
-- [ ] **T10 · Consultar el estado inicial del registro de mascotas** · 20 min · [RF-02] [RF-11]
+- [x] **T10 · Consultar el estado inicial del registro de mascotas** · 20 min · [RF-02] [RF-11]
 
   **Hecho cuando:** con SQLite real, la consulta devuelve vacío confirmado con la fila `empty`, fallo al retirarla y vacío confirmado tras restituirla y consultar de nuevo.
 

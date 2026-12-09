@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/storage/database_connection.dart';
 import '../features/appearance/data/drift_appearance_repository.dart';
 import '../features/appearance/domain/appearance_repository.dart';
+import '../features/home/data/drift_home_repository.dart';
+import '../features/home/domain/home_repository.dart';
 import '../features/startup/data/drift_storage_access.dart';
 import '../features/startup/domain/storage_access.dart';
 
@@ -18,4 +20,8 @@ final storageAccessProvider = Provider<StorageAccess>((ref) {
 
 final appearanceRepositoryProvider = Provider<AppearanceRepository>((ref) {
   return DriftAppearanceRepository(ref.watch(databaseSessionProvider).open);
+});
+
+final homeRepositoryProvider = Provider<HomeRepository>((ref) {
+  return DriftHomeRepository(ref.watch(databaseSessionProvider).open);
 });
