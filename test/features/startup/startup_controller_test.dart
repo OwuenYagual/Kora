@@ -73,6 +73,61 @@ void main() {
     access.commit.complete(StorageAccessResult.confirmed);
     expect(await result.future, StartupState.accessConfirmed);
   });
+
+  testWidgets('the access check expires at exactly ten seconds', (
+    tester,
+  ) async {
+    final access = _PendingWrite();
+    final container = ProviderContainer(
+      overrides: [storageAccessProvider.overrideWithValue(access)],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(startupControllerProvider), StartupState.checking);
+    await tester.pump(const Duration(milliseconds: 9999));
+    expect(container.read(startupControllerProvider), StartupState.checking);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(container.read(startupControllerProvider), StartupState.timedOut);
+
+    access.commit.complete(StorageAccessResult.confirmed);
+    await tester.pump();
+    expect(container.read(startupControllerProvider), StartupState.timedOut);
+  });
+
+  for (final (failure, expected) in [
+    (StorageAccessResult.readUnavailable, StartupState.readUnavailable),
+    (StorageAccessResult.writeUnavailable, StartupState.writeUnavailable),
+  ]) {
+    testWidgets('an early ${failure.name} keeps its specific cause', (
+      tester,
+    ) async {
+      final access = _PendingWrite();
+      final container = ProviderContainer(
+        overrides: [storageAccessProvider.overrideWithValue(access)],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(startupControllerProvider), StartupState.checking);
+      await tester.pump(const Duration(milliseconds: 9999));
+      access.commit.complete(failure);
+      await tester.pump();
+      expect(container.read(startupControllerProvider), expected);
+
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(container.read(startupControllerProvider), expected);
+    });
+  }
+
+  testWidgets('disposing a pending controller cancels the deadline', (
+    tester,
+  ) async {
+    final access = _PendingWrite();
+    final container = ProviderContainer(
+      overrides: [storageAccessProvider.overrideWithValue(access)],
+    );
+    expect(container.read(startupControllerProvider), StartupState.checking);
+    container.dispose();
+  });
 }
 
 class _PendingWrite implements StorageAccess {

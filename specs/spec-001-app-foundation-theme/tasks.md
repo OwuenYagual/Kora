@@ -56,7 +56,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** las pruebas observan `Checking` y después el resultado correspondiente a lectura fallida, escritura fallida o acceso confirmado. Mientras la escritura espera confirmación, el estado sigue siendo `Checking`.
 
-- [ ] **T12 · Aplicar el plazo de diez segundos** · 20 min · [RF-06] [RF-07]
+- [x] **T12 · Aplicar el plazo de diez segundos** · 20 min · [RF-06] [RF-07]
 
   **Hecho cuando:** con reloj controlado, el intento sigue pendiente a los 9999 ms y vence a los 10 000 ms. Si se confirma un fallo antes, se conserva su causa específica.
 
