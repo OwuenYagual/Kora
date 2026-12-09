@@ -102,7 +102,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** las tres opciones exponen su selección visual y accesible. Una prueba de widget recorre guardado pendiente, fallo, reintento y éxito; otra confirma «Sistema» después de entrar con una preferencia ilegible.
 
-- [ ] **T23 · Conservar sección y tema al reanudar Kora** · 20 min · [RF-03] [RF-04] [RF-08]
+- [x] **T23 · Conservar sección y tema al reanudar Kora** · 20 min · [RF-03] [RF-04] [RF-08]
 
   **Hecho cuando:** al volver desde segundo plano, el primer fotograma conserva Ajustes y muestra el tema vigente con «Sistema». Al repetir con «Claro» u «Oscuro», mantiene la elección explícita.
 
