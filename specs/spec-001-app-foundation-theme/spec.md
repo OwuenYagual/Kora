@@ -44,6 +44,8 @@ Personas que utilizarán Kora para llevar el control sanitario y de higiene de s
 
 Para SPEC-001 quedan aprobadas las dependencias de ejecución de Flutter y Material 3 previstas en el plan, junto con `flutter_riverpod` para el estado, `drift` para SQLite, `path_provider` para localizar el directorio privado, y `flutter_localizations` e `intl` para los textos en español. [RF-01] [RF-03] [RF-05] [RF-06]
 
+Se autoriza `material_ui` como dependencia directa para que `gen-l10n` utilice los delegados de localización vigentes de los controles Material.
+
 Para desarrollo se aprueban `flutter_test` para pruebas, y `drift_dev` y `build_runner` para generar el acceso a datos. La localización se genera con `gen-l10n`, herramienta del SDK. Las versiones se fijarán en el archivo de bloqueo al configurar el manifiesto, de acuerdo con la sección 6 de [plan.md](plan.md).
 
 ## Casos límite

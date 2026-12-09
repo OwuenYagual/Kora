@@ -194,6 +194,8 @@ Los destinos son internos. La selección de sección constituye una única fuent
 
 **Dependencias propuestas para el futuro manifiesto.** Flutter y sus paquetes de Material 3, localización y pruebas compatibles con el SDK seleccionado; `flutter_riverpod`, `drift`, `path_provider` e `intl`; `drift_dev` y `build_runner` para desarrollo. `gen-l10n` genera las traducciones. La decisión de versiones debe quedar fijada con una combinación compatible con Dart 3.x y registrada en el archivo de bloqueo del proyecto. El artículo 1 exige reflejar expresamente cualquier paquete adicional también en la spec antes de añadirlo. [RF-01] [RF-03] [RF-05] [RF-06] [Instalación de Drift](https://drift.simonbinder.eu/setup/) · [Generación de localizaciones](https://docs.flutter.dev/ui/internationalization)
 
+El manifiesto declara `material_ui` como dependencia directa. Así, `gen-l10n` importa `GlobalMaterialLocalizations` desde `material_ui` y la aplicación puede usar los delegados generados para los controles en español.
+
 ## 7. Estrategia de pruebas y evidencia de aceptación
 
 | Nivel | Escenario y evidencia exigida | Cobertura |

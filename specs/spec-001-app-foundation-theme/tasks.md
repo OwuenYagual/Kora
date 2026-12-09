@@ -20,7 +20,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Flutter resuelve las dependencias autorizadas para Riverpod, Drift, almacenamiento privado, localización, generación y pruebas; el archivo de bloqueo registra las versiones resueltas.
 
-- [ ] **T04 · Activar la localización en español** · 25 min · [RF-01] [RF-02] [RF-03] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RF-11]
+- [x] **T04 · Activar la localización en español** · 25 min · [RF-01] [RF-02] [RF-03] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RF-11]
 
   **Hecho cuando:** `gen-l10n` genera el catálogo desde `lib/l10n/app_es.arb` y una prueba con idioma del dispositivo en inglés obtiene en español los mensajes de arranque, navegación, apariencia y reintento del plan.
 

@@ -1,0 +1,25 @@
+{
+  "@@locale": "es",
+  "startupLoading": "Abriendo los datos del dispositivo",
+  "startupReadFailed": "No se pudo acceder a los datos de este dispositivo",
+  "startupWriteFailed": "No se pueden guardar cambios en este dispositivo",
+  "startupTimedOut": "No se pudo confirmar el acceso a los datos a tiempo",
+  "retry": "Reintentar",
+  "retrySaveAppearance": "Reintentar guardar la apariencia",
+  "@retrySaveAppearance": {
+    "description": "Accessibility label for the retry button after an appearance change fails to save."
+  },
+  "home": "Inicio",
+  "settings": "Ajustes",
+  "openSettings": "Abrir Ajustes",
+  "homeLoading": "Consultando las mascotas",
+  "homeEmpty": "Aún no tienes mascotas registradas",
+  "homeQueryFailed": "No se pudo consultar si hay mascotas registradas",
+  "appearance": "Apariencia",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "themeSaving": "Guardando la apariencia",
+  "themeReadFailed": "No se pudo recuperar tu elección. Kora está usando la apariencia del dispositivo",
+  "themeSaveFailed": "No se guardó el cambio de apariencia"
+}
