@@ -6,6 +6,7 @@ import '../features/appearance/presentation/appearance_controller.dart';
 import '../features/startup/presentation/startup_gate.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/kora_theme.dart';
+import 'navigation_shell.dart';
 
 class KoraApp extends ConsumerWidget {
   const KoraApp({super.key});
@@ -29,7 +30,7 @@ class KoraApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       debugShowCheckedModeBanner: false,
-      home: const StartupGate(child: SizedBox.expand()),
+      home: const StartupGate(child: NavigationShell()),
     );
   }
 }

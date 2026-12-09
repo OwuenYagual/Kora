@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
+import 'package:kora/app/navigation_shell.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
@@ -36,7 +37,7 @@ void main() {
       expect(find.text(_checkingText), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text(_retryText), findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationShell), findsNothing);
       expect(
         _surface(tester, _checkingText),
         KoraTheme.dark.colorScheme.surface,
@@ -78,7 +79,7 @@ void main() {
         expect(find.text(message), findsOneWidget);
         expect(find.byIcon(Icons.error_outline), findsOneWidget);
         expect(find.text(_checkingText), findsNothing);
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(NavigationShell), findsNothing);
         expect(find.text('Inicio'), findsNothing);
         expect(find.text('Ajustes'), findsNothing);
         expect(
@@ -109,7 +110,7 @@ void main() {
       expect(storage.checks, hasLength(2));
       expect(find.text(_checkingText), findsOneWidget);
       expect(retry, findsNothing);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationShell), findsNothing);
 
       storage.checks.last.complete(StorageAccessResult.readUnavailable);
       await tester.pump();
@@ -122,6 +123,7 @@ void main() {
       await tester.pump();
       expect(storage.checks, hasLength(3));
       expect(find.byType(StatusPanel), findsNothing);
+      expect(find.byType(NavigationShell), findsOneWidget);
       expect(retry, findsNothing);
       expect(
         tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,

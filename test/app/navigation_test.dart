@@ -1,0 +1,190 @@
+import 'dart:async';
+import 'dart:ui' show SemanticsRole;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kora/app/app_providers.dart';
+import 'package:kora/app/kora_app.dart';
+import 'package:kora/app/navigation_shell.dart';
+import 'package:kora/features/appearance/domain/appearance_choice.dart';
+import 'package:kora/features/appearance/domain/appearance_repository.dart';
+import 'package:kora/features/startup/domain/storage_access.dart';
+import 'package:kora/shared/theme/design_tokens.dart';
+import 'package:kora/shared/theme/kora_theme.dart';
+import 'package:kora/shared/widgets/section_layout.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('confirmed access opens Home with two localized destinations', (
+    tester,
+  ) async {
+    final platform = tester.platformDispatcher;
+    platform.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(platform.clearLocalesTestValue);
+    final access = _PendingStorage();
+
+    await tester.pumpWidget(_appWith(access));
+    expect(find.text('Abriendo los datos del dispositivo'), findsOneWidget);
+    expect(find.byType(NavigationShell), findsNothing);
+
+    access.result.complete(StorageAccessResult.confirmed);
+    await tester.pumpAndSettle();
+
+    expect(_heading('Inicio'), findsOneWidget);
+    expect(_heading('Ajustes'), findsNothing);
+    _expectSelected(tester, 'Inicio', selected: true);
+    _expectSelected(tester, 'Ajustes', selected: false);
+    expect(find.byIcon(Icons.home), findsOneWidget);
+    expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byIcon(Icons.home),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration ==
+                  ShapeDecoration(
+                    color: KoraTheme.light.colorScheme.primaryContainer,
+                    shape: const StadiumBorder(),
+                  ),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'selecting a destination updates the section and Back returns to Home',
+    (tester) async {
+      final access = _PendingStorage()
+        ..result.complete(StorageAccessResult.confirmed);
+      await tester.pumpWidget(_appWith(access));
+      await tester.pumpAndSettle();
+
+      await tester.tap(_destination('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(_heading('Ajustes'), findsOneWidget);
+      expect(_heading('Inicio'), findsNothing);
+      expect(find.byIcon(Icons.settings), findsOneWidget);
+      expect(find.byIcon(Icons.home_outlined), findsOneWidget);
+      _expectSelected(tester, 'Inicio', selected: false);
+      _expectSelected(tester, 'Ajustes', selected: true);
+
+      final settingsSection = tester.element(find.byType(SectionLayout));
+      await tester.tap(_destination('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(tester.element(find.byType(SectionLayout)), same(settingsSection));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(_heading('Inicio'), findsOneWidget);
+      _expectSelected(tester, 'Inicio', selected: true);
+      _expectSelected(tester, 'Ajustes', selected: false);
+      expect(
+        await Navigator.of(tester.element(_heading('Inicio'))).maybePop<void>(),
+        isFalse,
+      );
+
+      await tester.tap(_destination('Ajustes'));
+      await tester.pumpAndSettle();
+      await tester.tap(_destination('Inicio'));
+      await tester.pumpAndSettle();
+      expect(_heading('Inicio'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'bottom destinations grow with enlarged text on a narrow screen',
+    (tester) async {
+      await tester.runAsync(() async {
+        final roboto = FontLoader(DesignTokens.fontFamily)
+          ..addFont(rootBundle.load('assets/fonts/roboto/Roboto-Variable.ttf'));
+        await roboto.load();
+      });
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(240, 360);
+      addTearDown(tester.view.reset);
+      final platform = tester.platformDispatcher;
+      platform.platformBrightnessTestValue = Brightness.light;
+      addTearDown(platform.clearPlatformBrightnessTestValue);
+      addTearDown(platform.clearTextScaleFactorTestValue);
+      final access = _PendingStorage()
+        ..result.complete(StorageAccessResult.confirmed);
+      await tester.pumpWidget(_appWith(access));
+      await tester.pumpAndSettle();
+
+      final settings = _destination('Ajustes');
+      final originalHeight = tester.getSize(settings).height;
+      platform.textScaleFactorTestValue = 3;
+      await tester.pumpAndSettle();
+      expect(tester.getSize(settings).height, greaterThan(originalHeight));
+      for (final destination in [_destination('Inicio'), settings]) {
+        expect(
+          tester.getSize(destination).shortestSide,
+          greaterThanOrEqualTo(DesignTokens.minimumTapTarget),
+        );
+        expect(destination.hitTestable(), findsOneWidget);
+      }
+      await tester.tap(settings);
+      await tester.pumpAndSettle();
+      expect(_heading('Ajustes'), findsOneWidget);
+      _expectSelected(tester, 'Ajustes', selected: true);
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
+
+Finder _heading(String title) =>
+    find.descendant(of: find.byType(SectionLayout), matching: find.text(title));
+
+Finder _destination(String label) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Semantics &&
+      widget.properties.role == SemanticsRole.tab &&
+      widget.properties.label == label,
+);
+
+void _expectSelected(
+  WidgetTester tester,
+  String label, {
+  required bool selected,
+}) {
+  expect(
+    tester.getSemantics(_destination(label)),
+    isSemantics(label: label, isSelected: selected, hasTapAction: true),
+  );
+}
+
+Widget _appWith(_PendingStorage access) => ProviderScope(
+  overrides: [
+    storageAccessProvider.overrideWithValue(access),
+    appearanceRepositoryProvider.overrideWithValue(
+      const _SavedLightAppearance(),
+    ),
+  ],
+  child: const KoraApp(),
+);
+
+class _PendingStorage implements StorageAccess {
+  final result = Completer<StorageAccessResult>();
+
+  @override
+  Future<StorageAccessResult> check() => result.future;
+
+  @override
+  Future<void> release() async {}
+}
+
+class _SavedLightAppearance implements AppearanceRepository {
+  const _SavedLightAppearance();
+
+  @override
+  Future<AppearancePreferenceRead> read() async =>
+      const SavedAppearancePreference(AppearanceChoice.light);
+
+  @override
+  Future<void> save(AppearanceChoice choice) async {
+    fail('Opening a destination must not write the appearance preference');
+  }
+}

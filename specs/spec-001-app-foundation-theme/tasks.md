@@ -90,7 +90,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** con la apertura retenida, el primer fotograma muestra «Abriendo los datos del dispositivo». Cada fallo presenta su mensaje y «Reintentar», mantiene oculta la barra inferior y sigue el tema del dispositivo mientras se desconoce la preferencia.
 
-- [ ] **T20 · Construir la navegación Inicio–Ajustes** · 25 min · [RF-01] [RF-03]
+- [x] **T20 · Construir la navegación Inicio–Ajustes** · 25 min · [RF-01] [RF-03]
 
   **Hecho cuando:** confirmar el acceso abre Inicio. Seleccionar un destino actualiza contenido, indicador visual y selección accesible; pulsar el destino activo conserva la pantalla y volver desde Ajustes lleva a Inicio.
 
