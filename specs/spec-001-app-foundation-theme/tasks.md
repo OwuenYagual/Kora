@@ -108,7 +108,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 5. Aceptación
 
-- [ ] **T24 · Verificar idioma y accesibilidad del recorrido completo** · 30 min · [RF-02] [RF-03] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RF-11]
+- [x] **T24 · Verificar idioma y accesibilidad del recorrido completo** · 30 min · [RF-02] [RF-03] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RF-11]
 
   **Hecho cuando:** en pantalla estrecha, con texto ampliado y dispositivo en otro idioma, se leen íntegros los mensajes en español, se alcanzan los controles y se reconoce la selección en ambos temas. Los objetivos táctiles miden al menos 48 × 48 unidades lógicas.
 
