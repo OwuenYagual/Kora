@@ -25,6 +25,7 @@ dev_dependencies:
 
 flutter:
   generate: true
+  uses-material-design: true
   assets:
     - assets/fonts/roboto/OFL.txt
   fonts:

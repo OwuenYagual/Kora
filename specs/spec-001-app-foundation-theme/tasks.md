@@ -82,7 +82,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** las pruebas comprueban los pares de color y contraste, tamaños, pesos, interlíneas y espaciados del plan en ambos temas. Roboto y su licencia están incluidos como recursos locales.
 
-- [ ] **T18 · Construir la disposición de sección y el panel de estado** · 25 min · [RF-02] [RF-06] [RF-07] [RF-10] [RF-11]
+- [x] **T18 · Construir la disposición de sección y el panel de estado** · 25 min · [RF-02] [RF-06] [RF-07] [RF-10] [RF-11]
 
   **Hecho cuando:** las pruebas distinguen espera, información y error; el error tiene icono y texto, cada cambio se anuncia una vez y la acción se puede alcanzar con texto ampliado.
 
