@@ -86,7 +86,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** las pruebas distinguen espera, información y error; el error tiene icono y texto, cada cambio se anuncia una vez y la acción se puede alcanzar con texto ampliado.
 
-- [ ] **T19 · Conectar el arranque a la pantalla de acceso** · 30 min · [RF-01] [RF-06] [RF-07] [RF-08]
+- [x] **T19 · Conectar el arranque a la pantalla de acceso** · 30 min · [RF-01] [RF-06] [RF-07] [RF-08]
 
   **Hecho cuando:** con la apertura retenida, el primer fotograma muestra «Abriendo los datos del dispositivo». Cada fallo presenta su mensaje y «Reintentar», mantiene oculta la barra inferior y sigue el tema del dispositivo mientras se desconoce la preferencia.
 

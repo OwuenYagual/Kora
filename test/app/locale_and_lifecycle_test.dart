@@ -22,9 +22,9 @@ void main() {
         child: const KoraApp(),
       ),
     );
-    await tester.pumpAndSettle();
-
-    final context = tester.element(find.byType(Directionality).last);
+    final context = tester.element(
+      find.text('Abriendo los datos del dispositivo'),
+    );
     expect(Localizations.localeOf(context), const Locale('es'));
     expect(WidgetsLocalizations.of(context).copyButtonLabel, 'Copiar');
 
