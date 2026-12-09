@@ -25,3 +25,9 @@ dev_dependencies:
 
 flutter:
   generate: true
+  assets:
+    - assets/fonts/roboto/OFL.txt
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Variable.ttf

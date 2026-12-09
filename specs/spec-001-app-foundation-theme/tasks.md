@@ -78,7 +78,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 4. Interfaz e integración
 
-- [ ] **T17 · Definir los temas Material 3 y empaquetar Roboto** · 30 min · [RF-03] [RF-04] [RF-08]
+- [x] **T17 · Definir los temas Material 3 y empaquetar Roboto** · 30 min · [RF-03] [RF-04] [RF-08]
 
   **Hecho cuando:** las pruebas comprueban los pares de color y contraste, tamaños, pesos, interlíneas y espaciados del plan en ambos temas. Roboto y su licencia están incluidos como recursos locales.
 
