@@ -34,7 +34,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** `kora.sqlite` se abre en segundo plano en el directorio de soporte. En disco temporal, reabrir conserva los datos y un archivo inválido o de versión desconocida produce un fallo sin reemplazarse.
 
-- [ ] **T07 · Comprobar lectura y escritura confirmada** · 30 min · [RF-01] [RF-06] [RF-07]
+- [x] **T07 · Comprobar lectura y escritura confirmada** · 30 min · [RF-01] [RF-06] [RF-07]
 
   **Hecho cuando:** las pruebas distinguen acceso confirmado, fallo de lectura y fallo de escritura. Con SQLite en modo `query_only`, la lectura pasa, la escritura falla y la preferencia permanece intacta.
 
