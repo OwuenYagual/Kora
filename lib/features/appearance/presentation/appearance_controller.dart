@@ -10,39 +10,72 @@ final appearanceControllerProvider =
       AppearanceController.new,
     );
 
+enum AppearanceSaveStatus { idle, saving, saved, failed }
+
 class AppearanceState {
-  const AppearanceState({required this.effectiveChoice, this.pendingChoice});
+  const AppearanceState._({
+    required this.effectiveChoice,
+    this.pendingChoice,
+    this.saveStatus = AppearanceSaveStatus.idle,
+    this.appearanceWarning = false,
+  });
 
   final AppearanceChoice effectiveChoice;
   final AppearanceChoice? pendingChoice;
+  final AppearanceSaveStatus saveStatus;
+  final bool appearanceWarning;
 }
 
 class AppearanceController extends Notifier<AppearanceState> {
   @override
   AppearanceState build() {
     final startup = ref.watch(startupControllerProvider);
-    return AppearanceState(effectiveChoice: startup.appearance);
+    return AppearanceState._(
+      effectiveChoice: startup.appearance,
+      appearanceWarning: startup is StartupReady && startup.appearanceWarning,
+    );
   }
 
   Future<void> select(AppearanceChoice choice) async {
     final lifecycle = ref;
     final previous = state;
-    if (previous.pendingChoice != null ||
+    if (previous.saveStatus == AppearanceSaveStatus.saving ||
         lifecycle.read(startupControllerProvider) is! StartupReady) {
       return;
     }
 
-    final repository = lifecycle.read(appearanceRepositoryProvider);
-    state = AppearanceState(
+    state = AppearanceState._(
       effectiveChoice: previous.effectiveChoice,
       pendingChoice: choice,
+      saveStatus: AppearanceSaveStatus.saving,
+      appearanceWarning: previous.appearanceWarning,
     );
     try {
-      await repository.save(choice);
+      await lifecycle.read(appearanceRepositoryProvider).save(choice);
     } catch (_) {
-      if (lifecycle.mounted) state = previous;
-      rethrow;
+      if (lifecycle.mounted) {
+        state = AppearanceState._(
+          effectiveChoice: previous.effectiveChoice,
+          pendingChoice: choice,
+          saveStatus: AppearanceSaveStatus.failed,
+          appearanceWarning: previous.appearanceWarning,
+        );
+      }
+      return;
     }
-    if (lifecycle.mounted) state = AppearanceState(effectiveChoice: choice);
+    if (lifecycle.mounted) {
+      state = AppearanceState._(
+        effectiveChoice: choice,
+        saveStatus: AppearanceSaveStatus.saved,
+      );
+    }
+  }
+
+  Future<void> retry() async {
+    final current = state;
+    final choice = current.pendingChoice;
+    if (current.saveStatus == AppearanceSaveStatus.failed && choice != null) {
+      await select(choice);
+    }
   }
 }

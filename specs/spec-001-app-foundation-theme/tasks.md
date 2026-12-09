@@ -72,7 +72,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** mientras el guardado está pendiente se observa el tema anterior y el estado de progreso. Al confirmar, se aplica la elección una vez; si es «Sistema», se usa la apariencia vigente en ese momento.
 
-- [ ] **T16 · Recuperar un guardado fallido** · 25 min · [RF-05] [RF-09] [RF-10]
+- [x] **T16 · Recuperar un guardado fallido** · 25 min · [RF-05] [RF-09] [RF-10]
 
   **Hecho cuando:** el fallo conserva el tema efectivo y la elección pendiente. «Reintentar» confirma una sola escritura. Elegir expresamente «Sistema» reemplaza una preferencia ilegible y retira el aviso únicamente tras el éxito.
 
