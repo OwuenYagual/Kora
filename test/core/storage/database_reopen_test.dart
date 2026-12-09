@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/core/storage/database_connection.dart';
+import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
+import 'package:kora/features/appearance/domain/appearance_choice.dart';
+import 'package:kora/features/appearance/domain/appearance_repository.dart';
 
 void main() {
   late Directory directory;
@@ -43,14 +46,25 @@ void main() {
       expect(await concurrent, same(db));
       expect(await first.open(), same(db));
       expect(await file.exists(), isTrue);
-      await db.customStatement(
-        "INSERT INTO appearance_preference (id, mode, updated_at_utc_ms) VALUES (1, 'dark', 123)",
+      final repository = DriftAppearanceRepository(
+        first.open,
+        now: () => DateTime.fromMillisecondsSinceEpoch(123, isUtc: true),
       );
+      await repository.save(AppearanceChoice.dark);
       await first.close();
       await expectLater(first.open(), throwsStateError);
       await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));
 
-      final reopened = await newSession().open();
+      final next = newSession();
+      final reopened = await next.open();
+      expect(
+        await DriftAppearanceRepository(next.open).read(),
+        isA<SavedAppearancePreference>().having(
+          (preference) => preference.choice,
+          'choice',
+          AppearanceChoice.dark,
+        ),
+      );
       final row = await reopened
           .customSelect('SELECT * FROM appearance_preference')
           .getSingle();

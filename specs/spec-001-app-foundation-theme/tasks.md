@@ -42,7 +42,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** el repositorio distingue ausencia, `system`, `light`, `dark` y valor ilegible. Leer dos veces el valor ilegible conserva tanto su contenido como su fecha.
 
-- [ ] **T09 · Guardar la elección y su fecha de forma atómica** · 25 min · [RF-05] [RF-09] [RF-10]
+- [x] **T09 · Guardar la elección y su fecha de forma atómica** · 25 min · [RF-05] [RF-09] [RF-10]
 
   **Hecho cuando:** una escritura confirmada guarda elección y fecha UTC en milisegundos; una fallida conserva ambas anteriores. Una prueba guarda `dark`, cierra la conexión y recupera `dark` al reabrir el archivo.
 

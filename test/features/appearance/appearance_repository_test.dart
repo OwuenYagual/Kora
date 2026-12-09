@@ -8,11 +8,15 @@ import 'package:kora/features/appearance/domain/appearance_repository.dart';
 void main() {
   late AppDatabase database;
   late AppearanceRepository repository;
+  final savedAt = DateTime.parse('2026-12-09T08:15:30.456-05:00');
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
-    repository = DriftAppearanceRepository(() async => database);
+    repository = DriftAppearanceRepository(
+      () async => database,
+      now: () => savedAt,
+    );
   });
 
   test('an empty table means no appearance choice has been saved', () async {
@@ -87,4 +91,78 @@ void main() {
       await expectLater(repository.read(), throwsA(isA<SqliteException>()));
     },
   );
+
+  test('saving stores both the choice and UTC epoch milliseconds', () async {
+    await repository.save(AppearanceChoice.light);
+
+    final saved = await database
+        .select(database.appearancePreference)
+        .getSingle();
+    expect(saved.id, 1);
+    expect(saved.mode, 'light');
+    expect(
+      saved.updatedAtUtcMs,
+      DateTime.utc(2026, 12, 9, 13, 15, 30, 456).millisecondsSinceEpoch,
+    );
+  });
+
+  test('a failed save retains the previous choice and timestamp', () async {
+    final preferences = database.appearancePreference;
+    await database
+        .into(preferences)
+        .insert(
+          AppearancePreferenceCompanion.insert(
+            mode: 'light',
+            updatedAtUtcMs: 123,
+          ),
+        );
+    final previous = await database.select(preferences).getSingle();
+    await database.customStatement('PRAGMA query_only = ON');
+
+    await expectLater(
+      repository.save(AppearanceChoice.dark),
+      throwsA(isA<SqliteException>()),
+    );
+    expect(await database.select(preferences).getSingle(), previous);
+  });
+
+  test('explicit system replaces an unreadable preference after a successful retry', () async {
+    final preferences = database.appearancePreference;
+    await database
+        .into(preferences)
+        .insert(
+          AppearancePreferenceCompanion.insert(
+            mode: 'future-mode',
+            updatedAtUtcMs: 456,
+          ),
+        );
+    final previous = await database.select(preferences).getSingle();
+    await database.customStatement('PRAGMA foreign_keys = ON');
+    await database.customStatement(
+      'CREATE TABLE parent (id INTEGER PRIMARY KEY)',
+    );
+    await database.customStatement('''
+      CREATE TABLE child (
+        parent_id INTEGER REFERENCES parent(id) DEFERRABLE INITIALLY DEFERRED
+      )
+    ''');
+    await database.customStatement('''
+      CREATE TRIGGER reject_preference_commit AFTER UPDATE ON appearance_preference
+      BEGIN INSERT INTO child (parent_id) VALUES (1); END
+    ''');
+
+    await expectLater(
+      repository.save(AppearanceChoice.system),
+      throwsA(isA<SqliteException>()),
+    );
+    expect(await database.select(preferences).getSingle(), previous);
+    expect(await repository.read(), isA<UnreadableAppearancePreference>());
+
+    await database.customStatement('DROP TRIGGER reject_preference_commit');
+    await repository.save(AppearanceChoice.system);
+    final saved = await database.select(preferences).getSingle();
+    expect(saved.id, 1);
+    expect(saved.mode, 'system');
+    expect(saved.updatedAtUtcMs, savedAt.millisecondsSinceEpoch);
+  });
 }

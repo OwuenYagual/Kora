@@ -1,11 +1,17 @@
+import 'package:drift/drift.dart' show Value;
+
 import '../../../core/storage/app_database.dart';
 import '../domain/appearance_choice.dart';
 import '../domain/appearance_repository.dart';
 
 class DriftAppearanceRepository implements AppearanceRepository {
-  const DriftAppearanceRepository(this._openDatabase);
+  const DriftAppearanceRepository(
+    this._openDatabase, {
+    DateTime Function() now = DateTime.now,
+  }) : _now = now;
 
   final Future<AppDatabase> Function() _openDatabase;
+  final DateTime Function() _now;
 
   @override
   Future<AppearancePreferenceRead> read() async {
@@ -24,5 +30,19 @@ class DriftAppearanceRepository implements AppearanceRepository {
       'dark' => const SavedAppearancePreference(AppearanceChoice.dark),
       _ => const UnreadableAppearancePreference(),
     };
+  }
+
+  @override
+  Future<void> save(AppearanceChoice choice) async {
+    final database = await _openDatabase();
+    await database
+        .into(database.appearancePreference)
+        .insertOnConflictUpdate(
+          AppearancePreferenceCompanion.insert(
+            id: const Value(1),
+            mode: choice.name,
+            updatedAtUtcMs: _now().millisecondsSinceEpoch,
+          ),
+        );
   }
 }
