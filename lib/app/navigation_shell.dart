@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/appearance/presentation/settings_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/design_tokens.dart';
@@ -47,7 +48,7 @@ class NavigationShell extends ConsumerWidget {
           title: isHome ? messages.home : messages.settings,
           child: isHome
               ? HomeScreen(onOpenSettings: openSettings)
-              : const SizedBox.shrink(),
+              : const SettingsScreen(),
         ),
         bottomNavigationBar: Material(
           color: colors.surfaceContainer,

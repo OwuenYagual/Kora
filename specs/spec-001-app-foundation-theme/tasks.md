@@ -98,7 +98,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** solo una consulta que confirma `empty` muestra «Aún no tienes mascotas registradas» y «Abrir Ajustes». Ante un fallo, Ajustes sigue accesible y «Reintentar» repite únicamente la consulta de Inicio.
 
-- [ ] **T22 · Conectar el selector de apariencia en Ajustes** · 30 min · [RF-04] [RF-05] [RF-09] [RF-10]
+- [x] **T22 · Conectar el selector de apariencia en Ajustes** · 30 min · [RF-04] [RF-05] [RF-09] [RF-10]
 
   **Hecho cuando:** las tres opciones exponen su selección visual y accesible. Una prueba de widget recorre guardado pendiente, fallo, reintento y éxito; otra confirma «Sistema» después de entrar con una preferencia ilegible.
 
