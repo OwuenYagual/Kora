@@ -128,3 +128,23 @@ app.*.symbols
 # Local agent skills
 .agents/
 skills-lock.json
+
+# Flutter application tooling and build outputs
+.DS_Store
+.atom/
+.build/
+.svn/
+.swiftpm/
+migrate_working_dir/
+*.iml
+*.ipr
+*.iws
+.idea/
+.pub-cache/
+app.*.map.json
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Track the application's resolved dependencies.
+!/pubspec.lock

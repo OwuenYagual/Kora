@@ -12,7 +12,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** `spec.md` recoge la aprobación explícita de los paquetes adicionales enumerados en `plan.md`, antes de incorporarlos al manifiesto.
 
-- [ ] **T02 · Inicializar el proyecto Flutter para Android e iOS** · 30 min · [RF-01]
+- [x] **T02 · Inicializar el proyecto Flutter para Android e iOS** · 30 min · [RF-01]
 
   **Hecho cuando:** existen ambos proyectos de plataforma, el manifiesto admite Dart 3.x, el análisis activa `strict-casts` y `strict-raw-types`, y pasa una prueba mínima de montaje.
 
