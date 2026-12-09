@@ -38,7 +38,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** las pruebas distinguen acceso confirmado, fallo de lectura y fallo de escritura. Con SQLite en modo `query_only`, la lectura pasa, la escritura falla y la preferencia permanece intacta.
 
-- [ ] **T08 · Leer la preferencia de apariencia** · 20 min · [RF-04] [RF-09]
+- [x] **T08 · Leer la preferencia de apariencia** · 20 min · [RF-04] [RF-09]
 
   **Hecho cuando:** el repositorio distingue ausencia, `system`, `light`, `dark` y valor ilegible. Leer dos veces el valor ilegible conserva tanto su contenido como su fecha.
 
