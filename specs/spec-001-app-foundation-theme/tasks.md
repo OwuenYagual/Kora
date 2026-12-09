@@ -52,7 +52,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 3. Controladores y recuperación
 
-- [ ] **T11 · Modelar el acceso inicial en Riverpod** · 25 min · [RF-01] [RF-06]
+- [x] **T11 · Modelar el acceso inicial en Riverpod** · 25 min · [RF-01] [RF-06]
 
   **Hecho cuando:** las pruebas observan `Checking` y después el resultado correspondiente a lectura fallida, escritura fallida o acceso confirmado. Mientras la escritura espera confirmación, el estado sigue siendo `Checking`.
 
