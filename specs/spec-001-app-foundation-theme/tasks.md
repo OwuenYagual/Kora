@@ -26,7 +26,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 2. Persistencia local
 
-- [ ] **T05 · Crear el esquema Drift v1** · 30 min · [RF-01] [RF-02] [RF-05] [RF-09]
+- [x] **T05 · Crear el esquema Drift v1** · 30 min · [RF-01] [RF-02] [RF-05] [RF-09]
 
   **Hecho cuando:** una prueba con `NativeDatabase.memory()` comprueba que la inicialización transaccional crea las tres tablas, una fila con `probe_bit = 0`, una fila de registro `empty` y ninguna preferencia.
 
