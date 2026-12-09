@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/home/presentation/home_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/design_tokens.dart';
 import '../shared/widgets/section_layout.dart';
@@ -33,6 +34,7 @@ class NavigationShell extends ConsumerWidget {
     final messages = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final isHome = section == AppSection.home;
+    void openSettings() => navigation.select(AppSection.settings);
 
     return PopScope<void>(
       canPop: isHome,
@@ -43,7 +45,9 @@ class NavigationShell extends ConsumerWidget {
         body: SectionLayout(
           key: ValueKey(section),
           title: isHome ? messages.home : messages.settings,
-          child: const SizedBox.shrink(),
+          child: isHome
+              ? HomeScreen(onOpenSettings: openSettings)
+              : const SizedBox.shrink(),
         ),
         bottomNavigationBar: Material(
           color: colors.surfaceContainer,
@@ -70,7 +74,7 @@ class NavigationShell extends ConsumerWidget {
                         label: messages.settings,
                         icon: isHome ? Icons.settings_outlined : Icons.settings,
                         selected: !isHome,
-                        onTap: () => navigation.select(AppSection.settings),
+                        onTap: openSettings,
                       ),
                     ),
                   ],

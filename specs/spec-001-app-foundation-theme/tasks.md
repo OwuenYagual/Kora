@@ -94,7 +94,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** confirmar el acceso abre Inicio. Seleccionar un destino actualiza contenido, indicador visual y selección accesible; pulsar el destino activo conserva la pantalla y volver desde Ajustes lleva a Inicio.
 
-- [ ] **T21 · Conectar Inicio a la consulta local** · 30 min · [RF-02] [RF-03] [RF-11]
+- [x] **T21 · Conectar Inicio a la consulta local** · 30 min · [RF-02] [RF-03] [RF-11]
 
   **Hecho cuando:** solo una consulta que confirma `empty` muestra «Aún no tienes mascotas registradas» y «Abrir Ajustes». Ante un fallo, Ajustes sigue accesible y «Reintentar» repite únicamente la consulta de Inicio.
 

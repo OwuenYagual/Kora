@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:ui' show SemanticsRole;
 
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
 import 'package:kora/app/navigation_shell.dart';
+import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
+import 'package:kora/features/home/data/drift_home_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
@@ -16,6 +19,26 @@ import 'package:kora/shared/widgets/section_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  late AppDatabase database;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+  });
+
+  Widget appWith(_PendingStorage access) => ProviderScope(
+    overrides: [
+      storageAccessProvider.overrideWithValue(access),
+      appearanceRepositoryProvider.overrideWithValue(
+        const _SavedLightAppearance(),
+      ),
+      homeRepositoryProvider.overrideWithValue(
+        DriftHomeRepository(() async => database),
+      ),
+    ],
+    child: const KoraApp(),
+  );
+
   testWidgets('confirmed access opens Home with two localized destinations', (
     tester,
   ) async {
@@ -24,7 +47,7 @@ void main() {
     addTearDown(platform.clearLocalesTestValue);
     final access = _PendingStorage();
 
-    await tester.pumpWidget(_appWith(access));
+    await tester.pumpWidget(appWith(access));
     expect(find.text('Abriendo los datos del dispositivo'), findsOneWidget);
     expect(find.byType(NavigationShell), findsNothing);
 
@@ -59,7 +82,7 @@ void main() {
     (tester) async {
       final access = _PendingStorage()
         ..result.complete(StorageAccessResult.confirmed);
-      await tester.pumpWidget(_appWith(access));
+      await tester.pumpWidget(appWith(access));
       await tester.pumpAndSettle();
 
       await tester.tap(_destination('Ajustes'));
@@ -111,7 +134,7 @@ void main() {
       addTearDown(platform.clearTextScaleFactorTestValue);
       final access = _PendingStorage()
         ..result.complete(StorageAccessResult.confirmed);
-      await tester.pumpWidget(_appWith(access));
+      await tester.pumpWidget(appWith(access));
       await tester.pumpAndSettle();
 
       final settings = _destination('Ajustes');
@@ -155,16 +178,6 @@ void _expectSelected(
     isSemantics(label: label, isSelected: selected, hasTapAction: true),
   );
 }
-
-Widget _appWith(_PendingStorage access) => ProviderScope(
-  overrides: [
-    storageAccessProvider.overrideWithValue(access),
-    appearanceRepositoryProvider.overrideWithValue(
-      const _SavedLightAppearance(),
-    ),
-  ],
-  child: const KoraApp(),
-);
 
 class _PendingStorage implements StorageAccess {
   final result = Completer<StorageAccessResult>();

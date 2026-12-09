@@ -1,17 +1,19 @@
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
 import 'package:kora/app/navigation_shell.dart';
+import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
+import 'package:kora/features/home/data/drift_home_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
 import 'package:kora/features/startup/presentation/startup_gate.dart';
 import 'package:kora/l10n/app_localizations.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
-import 'package:kora/shared/widgets/status_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _checkingText = 'Abriendo los datos del dispositivo';
@@ -99,7 +101,9 @@ void main() {
     'repeated Retry taps start a single check and a new failure offers Retry again',
     (tester) async {
       final storage = _ControlledStorage();
-      await tester.pumpWidget(_withStorage(storage));
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      await tester.pumpWidget(_withStorage(storage, database: database));
       storage.checks.single.complete(StorageAccessResult.writeUnavailable);
       await tester.pump();
 
@@ -120,9 +124,10 @@ void main() {
       await tester.tap(retry);
       await tester.pump();
       storage.checks.last.complete(StorageAccessResult.confirmed);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(storage.checks, hasLength(3));
-      expect(find.byType(StatusPanel), findsNothing);
+      expect(find.text(_checkingText), findsNothing);
+      expect(find.text(_readFailureText), findsNothing);
       expect(find.byType(NavigationShell), findsOneWidget);
       expect(retry, findsNothing);
       expect(
@@ -160,11 +165,16 @@ Color _surface(WidgetTester tester, String message) =>
 
 Widget _withStorage(
   _ControlledStorage storage, {
+  AppDatabase? database,
   Widget child = const KoraApp(),
 }) => ProviderScope(
   overrides: [
     storageAccessProvider.overrideWithValue(storage),
     appearanceRepositoryProvider.overrideWithValue(const _DarkAppearance()),
+    if (database != null)
+      homeRepositoryProvider.overrideWithValue(
+        DriftHomeRepository(() async => database),
+      ),
   ],
   child: child,
 );
