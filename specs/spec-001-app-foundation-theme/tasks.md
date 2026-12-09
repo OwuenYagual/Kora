@@ -30,7 +30,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** una prueba con `NativeDatabase.memory()` comprueba que la inicialización transaccional crea las tres tablas, una fila con `probe_bit = 0`, una fila de registro `empty` y ninguna preferencia.
 
-- [ ] **T06 · Abrir y conservar la base privada de la sesión** · 25 min · [RF-01] [RF-06] [RF-07]
+- [x] **T06 · Abrir y conservar la base privada de la sesión** · 25 min · [RF-01] [RF-06] [RF-07]
 
   **Hecho cuando:** `kora.sqlite` se abre en segundo plano en el directorio de soporte. En disco temporal, reabrir conserva los datos y un archivo inválido o de versión desconocida produce un fallo sin reemplazarse.
 
