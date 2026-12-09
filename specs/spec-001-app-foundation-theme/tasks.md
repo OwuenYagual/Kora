@@ -68,7 +68,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** con acceso confirmado, las pruebas distinguen elección guardada, «Sistema» por primera apertura y «Sistema» con aviso por preferencia ilegible o todavía pendiente al vencer el plazo. Un fallo general confirmado mantiene bloqueada la entrada.
 
-- [ ] **T15 · Aplicar el cambio de tema tras confirmar el guardado** · 25 min · [RF-04] [RF-05]
+- [x] **T15 · Aplicar el cambio de tema tras confirmar el guardado** · 25 min · [RF-04] [RF-05]
 
   **Hecho cuando:** mientras el guardado está pendiente se observa el tema anterior y el estado de progreso. Al confirmar, se aplica la elección una vez; si es «Sistema», se usa la apariencia vigente en ese momento.
 

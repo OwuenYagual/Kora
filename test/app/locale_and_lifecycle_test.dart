@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/kora_app.dart';
+import 'package:kora/features/startup/domain/startup_state.dart';
+import 'package:kora/features/startup/presentation/startup_controller.dart';
 import 'package:kora/l10n/app_localizations.dart';
 
 void main() {
@@ -11,7 +14,14 @@ void main() {
     platform.localesTestValue = const [Locale('en', 'US')];
     addTearDown(platform.clearLocalesTestValue);
 
-    await tester.pumpWidget(const KoraApp());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          startupControllerProvider.overrideWith(_WaitingStartup.new),
+        ],
+        child: const KoraApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(Directionality).last);
@@ -54,4 +64,9 @@ void main() {
     expect(messages.retry, 'Reintentar');
     expect(messages.retrySaveAppearance, 'Reintentar guardar la apariencia');
   });
+}
+
+class _WaitingStartup extends StartupController {
+  @override
+  StartupState build() => StartupBlocked.checking;
 }

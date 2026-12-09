@@ -1,14 +1,27 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../features/appearance/domain/appearance_choice.dart';
+import '../features/appearance/presentation/appearance_controller.dart';
 import '../l10n/app_localizations.dart';
 
-class KoraApp extends StatelessWidget {
+class KoraApp extends ConsumerWidget {
   const KoraApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return WidgetsApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(
+      appearanceControllerProvider.select((state) => state.effectiveChoice),
+    );
+    return MaterialApp(
       color: const Color(0xFF5F4393),
+      themeMode: switch (appearance) {
+        AppearanceChoice.system => ThemeMode.system,
+        AppearanceChoice.light => ThemeMode.light,
+        AppearanceChoice.dark => ThemeMode.dark,
+      },
+      darkTheme: ThemeData.dark(),
+      themeAnimationDuration: Duration.zero,
       locale: const Locale('es'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
