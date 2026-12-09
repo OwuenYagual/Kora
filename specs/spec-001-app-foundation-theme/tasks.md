@@ -16,7 +16,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** existen ambos proyectos de plataforma, el manifiesto admite Dart 3.x, el análisis activa `strict-casts` y `strict-raw-types`, y pasa una prueba mínima de montaje.
 
-- [ ] **T03 · Configurar las dependencias de ejecución y desarrollo** · 20 min · [RF-01] [RF-05] [RF-06]
+- [x] **T03 · Configurar las dependencias de ejecución y desarrollo** · 20 min · [RF-01] [RF-05] [RF-06]
 
   **Hecho cuando:** Flutter resuelve las dependencias autorizadas para Riverpod, Drift, almacenamiento privado, localización, generación y pruebas; el archivo de bloqueo registra las versiones resueltas.
 
