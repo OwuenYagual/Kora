@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/core/storage/app_database.dart';
+import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
+import 'package:kora/features/appearance/domain/appearance_choice.dart';
+import 'package:kora/features/appearance/domain/appearance_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/features/startup/domain/startup_state.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
@@ -12,16 +15,20 @@ import 'package:kora/features/startup/presentation/startup_controller.dart';
 
 void main() {
   for (final (description, setupSql, expected) in [
-    ('a committed probe', null, StartupState.accessConfirmed),
+    (
+      'a committed probe',
+      null,
+      const StartupReady(appearance: AppearanceChoice.system),
+    ),
     (
       'a missing probe',
       'DELETE FROM storage_probe',
-      StartupState.readUnavailable,
+      StartupBlocked.readUnavailable,
     ),
     (
       'a read-only database',
       'PRAGMA query_only = ON',
-      StartupState.writeUnavailable,
+      StartupBlocked.writeUnavailable,
     ),
   ]) {
     test('Checking resolves to the result for $description', () async {
@@ -38,6 +45,9 @@ void main() {
               releaseDatabase: () async {},
             ),
           ),
+          appearanceRepositoryProvider.overrideWithValue(
+            DriftAppearanceRepository(() async => database),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -45,14 +55,14 @@ void main() {
       final result = Completer<StartupState>();
       container.listen(startupControllerProvider, (_, next) {
         states.add(next);
-        if (next != StartupState.checking) result.complete(next);
+        if (next != StartupBlocked.checking) result.complete(next);
       }, fireImmediately: true);
 
-      expect(states, [StartupState.checking]);
+      expect(states, [StartupBlocked.checking]);
       opening.complete(database);
       expect(await result.future, expected);
-      expect(states, [StartupState.checking, expected]);
-      if (expected == StartupState.accessConfirmed) {
+      expect(states, [StartupBlocked.checking, expected]);
+      if (expected == const StartupReady(appearance: AppearanceChoice.system)) {
         final probe = await database.select(database.storageProbe).getSingle();
         expect(probe.probeBit, 1);
       }
@@ -61,20 +71,20 @@ void main() {
 
   test('Checking is retained until the write is confirmed', () async {
     final access = _PendingWrite();
-    final container = ProviderContainer(
-      overrides: [storageAccessProvider.overrideWithValue(access)],
-    );
-    addTearDown(container.dispose);
+    final container = _containerFor(access);
     final result = Completer<StartupState>();
     container.listen(startupControllerProvider, (_, next) {
-      if (next != StartupState.checking) result.complete(next);
+      if (next != StartupBlocked.checking) result.complete(next);
     });
 
     await access.waitingForCommit.future;
-    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
     expect(result.isCompleted, isFalse);
     access.commit.complete(StorageAccessResult.confirmed);
-    expect(await result.future, StartupState.accessConfirmed);
+    expect(
+      await result.future,
+      const StartupReady(appearance: AppearanceChoice.system),
+    );
   });
 
   testWidgets('the access check expires at exactly ten seconds', (
@@ -86,20 +96,20 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
     await tester.pump(const Duration(milliseconds: 9999));
-    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
     await tester.pump(const Duration(milliseconds: 1));
-    expect(container.read(startupControllerProvider), StartupState.timedOut);
+    expect(container.read(startupControllerProvider), StartupBlocked.timedOut);
 
     access.commit.complete(StorageAccessResult.confirmed);
     await tester.pump();
-    expect(container.read(startupControllerProvider), StartupState.timedOut);
+    expect(container.read(startupControllerProvider), StartupBlocked.timedOut);
   });
 
   for (final (failure, expected) in [
-    (StorageAccessResult.readUnavailable, StartupState.readUnavailable),
-    (StorageAccessResult.writeUnavailable, StartupState.writeUnavailable),
+    (StorageAccessResult.readUnavailable, StartupBlocked.readUnavailable),
+    (StorageAccessResult.writeUnavailable, StartupBlocked.writeUnavailable),
   ]) {
     testWidgets('an early ${failure.name} keeps its specific cause', (
       tester,
@@ -110,7 +120,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(
+        container.read(startupControllerProvider),
+        StartupBlocked.checking,
+      );
       await tester.pump(const Duration(milliseconds: 9999));
       access.commit.complete(failure);
       await tester.pump();
@@ -128,7 +141,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [storageAccessProvider.overrideWithValue(access)],
     );
-    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
     container.dispose();
   });
 
@@ -136,34 +149,52 @@ void main() {
     'two retry presses share one opening and ignore the expired result',
     (tester) async {
       final access = _ControlledAccess();
-      final container = ProviderContainer(
-        overrides: [storageAccessProvider.overrideWithValue(access)],
+      final container = _containerFor(
+        access,
+        appearance: _ControlledAppearance(
+          () async => const SavedAppearancePreference(AppearanceChoice.dark),
+        ),
       );
-      addTearDown(container.dispose);
       final controller = container.read(startupControllerProvider.notifier);
 
       await tester.pump(const Duration(seconds: 10));
-      expect(container.read(startupControllerProvider), StartupState.timedOut);
+      expect(
+        container.read(startupControllerProvider),
+        StartupBlocked.timedOut,
+      );
       controller.retry();
       controller.retry();
-      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(
+        container.read(startupControllerProvider),
+        StartupBlocked.checking,
+      );
       expect(access.checks, hasLength(1));
 
       access.checks.first.complete(StorageAccessResult.confirmed);
       await tester.pump();
-      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(
+        container.read(startupControllerProvider),
+        StartupBlocked.checking,
+      );
       expect(access.checks, hasLength(1));
       expect(access.releases, hasLength(1));
       access.releases.single.complete();
       await tester.pump();
       expect(access.checks, hasLength(2));
-      expect(container.read(startupControllerProvider), StartupState.checking);
+      expect(
+        container.read(startupControllerProvider),
+        StartupBlocked.checking,
+      );
 
       access.checks.last.complete(StorageAccessResult.confirmed);
       await tester.pump();
       expect(
         container.read(startupControllerProvider),
-        StartupState.accessConfirmed,
+        isA<StartupReady>().having(
+          (state) => state.appearance,
+          'appearance after retry',
+          AppearanceChoice.dark,
+        ),
       );
       expect(access.releases, hasLength(1));
     },
@@ -181,15 +212,15 @@ void main() {
     await tester.pump();
     expect(
       container.read(startupControllerProvider),
-      StartupState.writeUnavailable,
+      StartupBlocked.writeUnavailable,
     );
     controller.retry();
     await tester.pump(const Duration(milliseconds: 9999));
-    expect(container.read(startupControllerProvider), StartupState.checking);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
     expect(access.checks, hasLength(1));
     expect(access.releases, hasLength(1));
     await tester.pump(const Duration(milliseconds: 1));
-    expect(container.read(startupControllerProvider), StartupState.timedOut);
+    expect(container.read(startupControllerProvider), StartupBlocked.timedOut);
 
     access.releases.single.complete();
     await tester.pump();
@@ -204,7 +235,7 @@ void main() {
     await tester.pump();
     expect(
       container.read(startupControllerProvider),
-      StartupState.readUnavailable,
+      StartupBlocked.readUnavailable,
     );
     access.releases.last.complete();
     await tester.pump();
@@ -214,10 +245,7 @@ void main() {
     tester,
   ) async {
     final access = _ControlledAccess();
-    final container = ProviderContainer(
-      overrides: [storageAccessProvider.overrideWithValue(access)],
-    );
-    addTearDown(container.dispose);
+    final container = _containerFor(access);
     final controller = container.read(startupControllerProvider.notifier);
 
     access.checks.single.complete(StorageAccessResult.writeUnavailable);
@@ -226,7 +254,7 @@ void main() {
     await tester.pump();
     expect(
       container.read(startupControllerProvider),
-      StartupState.writeUnavailable,
+      StartupBlocked.writeUnavailable,
     );
 
     controller.retry();
@@ -240,9 +268,169 @@ void main() {
     await tester.pump();
     expect(
       container.read(startupControllerProvider),
-      StartupState.accessConfirmed,
+      const StartupReady(appearance: AppearanceChoice.system),
     );
   });
+
+  for (final (mode, choice, warning) in [
+    ('dark', AppearanceChoice.dark, false),
+    ('system', AppearanceChoice.system, false),
+    ('light', AppearanceChoice.light, false),
+    (null, AppearanceChoice.system, false),
+    ('unrecognized', AppearanceChoice.system, true),
+  ]) {
+    test(
+      'resolves the initial appearance from ${mode ?? 'a missing preference'}',
+      () async {
+        final database = AppDatabase(NativeDatabase.memory());
+        addTearDown(database.close);
+        final preferences = database.appearancePreference;
+        if (mode != null) {
+          await database
+              .into(preferences)
+              .insert(
+                AppearancePreferenceCompanion.insert(
+                  mode: mode,
+                  updatedAtUtcMs: 123,
+                ),
+              );
+        }
+        final original = await database.select(preferences).get();
+        final container = _containerFor(
+          DriftStorageAccess(
+            () async => database,
+            releaseDatabase: () async {},
+          ),
+          appearance: DriftAppearanceRepository(() async => database),
+        );
+
+        final outcome = await _startupOutcome(container);
+        expect(
+          outcome,
+          isA<StartupReady>()
+              .having((state) => state.appearance, 'appearance', choice)
+              .having((state) => state.appearanceWarning, 'warning', warning),
+        );
+        expect(await database.select(preferences).get(), original);
+      },
+    );
+  }
+
+  testWidgets('a pending preference falls back at the original deadline', (
+    tester,
+  ) async {
+    final access = _ControlledAccess();
+    final reading = Completer<AppearancePreferenceRead>();
+    final appearance = _ControlledAppearance(() => reading.future);
+    final container = _containerFor(access, appearance: appearance);
+
+    expect(
+      container.read(startupControllerProvider).appearance,
+      AppearanceChoice.system,
+    );
+    await tester.pump(const Duration(seconds: 7));
+    expect(appearance.reads, 0);
+    access.checks.single.complete(StorageAccessResult.confirmed);
+    await tester.pump();
+    expect(appearance.reads, 1);
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
+
+    await tester.pump(const Duration(milliseconds: 2999));
+    expect(container.read(startupControllerProvider), StartupBlocked.checking);
+    await tester.pump(const Duration(milliseconds: 1));
+    final fallback = container.read(startupControllerProvider);
+    expect(
+      fallback,
+      const StartupReady(
+        appearance: AppearanceChoice.system,
+        appearanceWarning: true,
+      ),
+    );
+
+    reading.complete(const SavedAppearancePreference(AppearanceChoice.dark));
+    await tester.pump();
+    expect(container.read(startupControllerProvider), same(fallback));
+    expect(access.releases, isEmpty);
+  });
+
+  for (final (generalFailure, expected) in [
+    (
+      null,
+      const StartupReady(
+        appearance: AppearanceChoice.system,
+        appearanceWarning: true,
+      ),
+    ),
+    ('DELETE FROM storage_probe', StartupBlocked.readUnavailable),
+    ('PRAGMA query_only = ON', StartupBlocked.writeUnavailable),
+  ]) {
+    test(
+      'distinguishes an unreadable preference from ${generalFailure ?? 'working storage'}',
+      () async {
+        final database = AppDatabase(NativeDatabase.memory());
+        addTearDown(database.close);
+        final repository = DriftAppearanceRepository(() async => database);
+        final container = _containerFor(
+          DriftStorageAccess(
+            () async => database,
+            releaseDatabase: () async {},
+          ),
+          appearance: _ControlledAppearance(() async {
+            await database.customStatement('DROP TABLE appearance_preference');
+            if (generalFailure != null)
+              await database.customStatement(generalFailure);
+            return repository.read();
+          }),
+        );
+        expect(await _startupOutcome(container), expected);
+      },
+    );
+  }
+}
+
+ProviderContainer _containerFor(
+  StorageAccess access, {
+  AppearanceRepository? appearance,
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      storageAccessProvider.overrideWithValue(access),
+      appearanceRepositoryProvider.overrideWithValue(
+        appearance ??
+            _ControlledAppearance(
+              () async => const MissingAppearancePreference(),
+            ),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+Future<StartupState> _startupOutcome(ProviderContainer container) {
+  final result = Completer<StartupState>();
+  container.listen(startupControllerProvider, (_, next) {
+    if (next != StartupBlocked.checking) result.complete(next);
+  });
+  return result.future;
+}
+
+class _ControlledAppearance implements AppearanceRepository {
+  _ControlledAppearance(this._read);
+
+  final Future<AppearancePreferenceRead> Function() _read;
+  int reads = 0;
+
+  @override
+  Future<AppearancePreferenceRead> read() {
+    reads++;
+    return _read();
+  }
+
+  @override
+  Future<void> save(AppearanceChoice choice) async {
+    fail('Startup must not write the appearance preference');
+  }
 }
 
 class _PendingWrite implements StorageAccess {

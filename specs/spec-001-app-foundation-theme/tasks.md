@@ -64,7 +64,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** dos pulsaciones durante un reintento producen una sola apertura. Completar el intento anterior fuera de plazo no abre Inicio ni cierra la conexión vigente. La liberación del recurso anterior cuenta dentro del nuevo plazo.
 
-- [ ] **T14 · Resolver la apariencia al terminar el arranque** · 25 min · [RF-01] [RF-04] [RF-07] [RF-08] [RF-09]
+- [x] **T14 · Resolver la apariencia al terminar el arranque** · 25 min · [RF-01] [RF-04] [RF-07] [RF-08] [RF-09]
 
   **Hecho cuando:** con acceso confirmado, las pruebas distinguen elección guardada, «Sistema» por primera apertura y «Sistema» con aviso por preferencia ilegible o todavía pendiente al vencer el plazo. Un fallo general confirmado mantiene bloqueada la entrada.
 
