@@ -112,9 +112,11 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** en pantalla estrecha, con texto ampliado y dispositivo en otro idioma, se leen íntegros los mensajes en español, se alcanzan los controles y se reconoce la selección en ambos temas. Los objetivos táctiles miden al menos 48 × 48 unidades lógicas.
 
-- [ ] **T25 · Validar primer uso y reapertura en Android** · 25 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-08]
+- [x] **T25 · Validar primer uso y reapertura en Android** · 25 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-08]
 
   **Hecho cuando:** queda registrado el dispositivo y el resultado de una primera apertura en modo avión, navegación a Ajustes, cambio de tema, cierre, reapertura y regreso desde segundo plano. El recorrido es operable con TalkBack y texto al máximo.
+
+  **Resultado en Android (2026-12-09).** Teléfono físico HONOR ALT-LX3 con Android 14 y APK de depuración de `4013669`. Con los datos de Kora vaciados, modo avión activo y sin red predeterminada, la app abrió Inicio en oscuro con el mensaje de registro vacío. Con TalkBack activo y el tamaño del texto en «Enorme» (`font_scale=1.45`), se verificaron los anuncios y se usaron los gestos del lector para abrir Ajustes y elegir «Claro». Al volver del segundo plano, Ajustes permaneció abierto con «Claro» seleccionado. Tras detener el proceso y abrir de nuevo en modo avión, Inicio conservó el tema claro. Se restauraron los ajustes del teléfono y se verificó la integridad de la base original mediante SHA-256.
 
 - [ ] **T26 · Validar primer uso y reapertura en iOS** · 25 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-08]
 
