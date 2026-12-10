@@ -10,7 +10,7 @@ import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/presentation/settings_screen.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/features/startup/domain/startup_state.dart';
 import 'package:kora/features/startup/presentation/startup_controller.dart';
@@ -63,8 +63,10 @@ void main() {
     expect(messages.homeEmpty, 'Aún no tienes mascotas registradas');
     expect(
       messages.homeQueryFailed,
-      'No se pudo consultar si hay mascotas registradas',
+      'No se pudo consultar la lista de mascotas',
     );
+    expect(messages.homeUnreadable(1), 'No se pudo abrir 1 ficha');
+    expect(messages.homeUnreadable(2), 'No se pudieron abrir 2 fichas');
     expect(messages.appearance, 'Apariencia');
     expect(messages.themeSystem, 'Sistema');
     expect(messages.themeLight, 'Claro');
@@ -106,8 +108,12 @@ void main() {
               ),
             ),
             appearanceRepositoryProvider.overrideWithValue(repository),
-            homeRepositoryProvider.overrideWithValue(
-              DriftHomeRepository(() async => database),
+            petRepositoryProvider.overrideWithValue(
+              DriftPetRepository(
+                () async => database,
+                countGraphemes: (text) => text.characters.length,
+                localToday: DateTime.now,
+              ),
             ),
           ],
           child: const KoraApp(),
@@ -148,6 +154,8 @@ void main() {
         ),
       );
       expect(selectedOption, findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     });
   }
 

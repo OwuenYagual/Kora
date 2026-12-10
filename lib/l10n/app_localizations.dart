@@ -160,8 +160,38 @@ abstract class AppLocalizations {
   /// No description provided for @homeQueryFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo consultar si hay mascotas registradas'**
+  /// **'No se pudo consultar la lista de mascotas'**
   String get homeQueryFailed;
+
+  /// No description provided for @homeUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{No se pudo abrir 1 ficha} other{No se pudieron abrir {count} fichas}}'**
+  String homeUnreadable(int count);
+
+  /// No description provided for @petSpeciesDog.
+  ///
+  /// In es, this message translates to:
+  /// **'Perro'**
+  String get petSpeciesDog;
+
+  /// No description provided for @petSpeciesCat.
+  ///
+  /// In es, this message translates to:
+  /// **'Gato'**
+  String get petSpeciesCat;
+
+  /// No description provided for @petSpeciesOrdinal.
+  ///
+  /// In es, this message translates to:
+  /// **'{species}, {position} de {total}'**
+  String petSpeciesOrdinal(String species, int position, int total);
+
+  /// No description provided for @petRowLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, {description}'**
+  String petRowLabel(String name, String description);
 
   /// No description provided for @appearance.
   ///

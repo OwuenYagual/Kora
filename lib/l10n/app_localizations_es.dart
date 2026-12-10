@@ -46,8 +46,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeEmpty => 'Aún no tienes mascotas registradas';
 
   @override
-  String get homeQueryFailed =>
-      'No se pudo consultar si hay mascotas registradas';
+  String get homeQueryFailed => 'No se pudo consultar la lista de mascotas';
+
+  @override
+  String homeUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron abrir $count fichas',
+      one: 'No se pudo abrir 1 ficha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get petSpeciesDog => 'Perro';
+
+  @override
+  String get petSpeciesCat => 'Gato';
+
+  @override
+  String petSpeciesOrdinal(String species, int position, int total) {
+    return '$species, $position de $total';
+  }
+
+  @override
+  String petRowLabel(String name, String description) {
+    return '$name, $description';
+  }
 
   @override
   String get appearance => 'Apariencia';

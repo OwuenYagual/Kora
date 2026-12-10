@@ -110,7 +110,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 3. Interfaz e integración
 
-- [ ] **T08 — Mostrar perfiles y fallos recuperables en Inicio** · 60 min · [RF-01] [RF-07] [RF-12] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T08 — Mostrar perfiles y fallos recuperables en Inicio** · 60 min · [RF-01] [RF-07] [RF-12] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T03 y T05.
 

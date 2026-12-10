@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/storage/database_connection.dart';
 import '../features/appearance/data/drift_appearance_repository.dart';
 import '../features/appearance/domain/appearance_repository.dart';
-import '../features/home/data/drift_home_repository.dart';
-import '../features/home/domain/home_repository.dart';
 import '../features/pets/data/drift_pet_repository.dart';
 import '../features/pets/data/platform_pet_photo_source.dart';
 import '../features/pets/domain/pet_photo_source.dart';
@@ -26,10 +24,6 @@ final storageAccessProvider = Provider<StorageAccess>((ref) {
 
 final appearanceRepositoryProvider = Provider<AppearanceRepository>((ref) {
   return DriftAppearanceRepository(ref.watch(databaseSessionProvider).open);
-});
-
-final homeRepositoryProvider = Provider<HomeRepository>((ref) {
-  return DriftHomeRepository(ref.watch(databaseSessionProvider).open);
 });
 
 final petRepositoryProvider = Provider<PetRepository>((ref) {

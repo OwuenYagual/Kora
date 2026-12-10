@@ -11,7 +11,7 @@ import 'package:kora/app/navigation_shell.dart';
 import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
@@ -32,8 +32,12 @@ void main() {
       appearanceRepositoryProvider.overrideWithValue(
         const _SavedLightAppearance(),
       ),
-      homeRepositoryProvider.overrideWithValue(
-        DriftHomeRepository(() async => database),
+      petRepositoryProvider.overrideWithValue(
+        DriftPetRepository(
+          () async => database,
+          countGraphemes: (text) => text.characters.length,
+          localToday: DateTime.now,
+        ),
       ),
     ],
     child: const KoraApp(),
@@ -75,6 +79,8 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
   });
 
   testWidgets(
@@ -114,6 +120,8 @@ void main() {
       await tester.tap(_destination('Inicio'));
       await tester.pumpAndSettle();
       expect(_heading('Inicio'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     },
   );
 
@@ -154,6 +162,8 @@ void main() {
       expect(_heading('Ajustes'), findsOneWidget);
       _expectSelected(tester, 'Ajustes', selected: true);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     },
   );
 }

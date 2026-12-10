@@ -14,7 +14,30 @@
   "openSettings": "Abrir Ajustes",
   "homeLoading": "Consultando las mascotas",
   "homeEmpty": "Aún no tienes mascotas registradas",
-  "homeQueryFailed": "No se pudo consultar si hay mascotas registradas",
+  "homeQueryFailed": "No se pudo consultar la lista de mascotas",
+  "homeUnreadable": "{count, plural, =1{No se pudo abrir 1 ficha} other{No se pudieron abrir {count} fichas}}",
+  "@homeUnreadable": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "petSpeciesDog": "Perro",
+  "petSpeciesCat": "Gato",
+  "petSpeciesOrdinal": "{species}, {position} de {total}",
+  "@petSpeciesOrdinal": {
+    "placeholders": {
+      "species": { "type": "String" },
+      "position": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "petRowLabel": "{name}, {description}",
+  "@petRowLabel": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "description": { "type": "String" }
+    }
+  },
   "appearance": "Apariencia",
   "themeSystem": "Sistema",
   "themeLight": "Claro",

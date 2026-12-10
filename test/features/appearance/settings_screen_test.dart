@@ -9,7 +9,7 @@ import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,8 +43,12 @@ void main() {
           releaseDatabase: database.close,
         ),
       ),
-      homeRepositoryProvider.overrideWithValue(
-        DriftHomeRepository(() async => database),
+      petRepositoryProvider.overrideWithValue(
+        DriftPetRepository(
+          () async => database,
+          countGraphemes: (text) => text.characters.length,
+          localToday: DateTime.now,
+        ),
       ),
       appearanceRepositoryProvider.overrideWithValue(repository),
     ],
@@ -131,6 +135,8 @@ void main() {
     await tester.pumpAndSettle();
     _expectSelection(tester, _dark);
     expect(_brightness(tester), Brightness.dark);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
   });
 
   testWidgets(
@@ -178,6 +184,8 @@ void main() {
       final saved = await database.select(preferences).getSingle();
       expect(saved.mode, 'system');
       expect(saved.updatedAtUtcMs, greaterThan(original.updatedAtUtcMs));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     },
   );
 }

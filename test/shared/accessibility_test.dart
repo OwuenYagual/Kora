@@ -170,7 +170,7 @@ void main() {
             title: messages.home,
             child: StatusPanel(
               kind: StatusKind.error,
-              message: messages.homeQueryFailed,
+              message: messages.homeUnreadable(2),
               action: StatusAction(
                 label: messages.retry,
                 onPressed: () => retries++,
@@ -192,7 +192,7 @@ void main() {
         greaterThanOrEqualTo(8 + DesignTokens.horizontalMargin),
       );
       final error = tester.widget<Text>(
-        find.text('No se pudo consultar si hay mascotas registradas'),
+        find.text('No se pudieron abrir 2 fichas'),
       );
       expect(error.maxLines, isNull);
       expect(error.overflow, isNull);

@@ -10,7 +10,7 @@ import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
 import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/widgets/section_layout.dart';
@@ -73,11 +73,15 @@ void main() {
                 return database;
               }, releaseDatabase: () async {}),
             ),
-            homeRepositoryProvider.overrideWithValue(
-              DriftHomeRepository(() async {
-                await homeQuery.future;
-                return database;
-              }),
+            petRepositoryProvider.overrideWithValue(
+              DriftPetRepository(
+                () async {
+                  await homeQuery.future;
+                  return database;
+                },
+                countGraphemes: (text) => text.characters.length,
+                localToday: DateTime.now,
+              ),
             ),
             appearanceRepositoryProvider.overrideWithValue(
               DriftAppearanceRepository(() async {
@@ -138,7 +142,7 @@ void main() {
       await tester.pumpAndSettle();
       await _expectMessage(
         tester,
-        'No se pudo consultar si hay mascotas registradas',
+        'No se pudo consultar la lista de mascotas',
         brightness,
       );
       expect(find.text(empty), findsNothing);
@@ -150,6 +154,7 @@ void main() {
         'ALTER TABLE unavailable_pets RENAME TO pets',
       );
       await _tapButton(tester, 'Reintentar');
+      await tester.pumpAndSettle();
       await _expectMessage(tester, empty, brightness);
       await _tapButton(tester, 'Abrir Ajustes');
       _expectTabs(tester, 'Ajustes');
@@ -187,6 +192,8 @@ void main() {
       );
       expect(find.text(warning), findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     });
   }
 }
