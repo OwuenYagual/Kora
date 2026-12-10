@@ -48,7 +48,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 2. Canal fotográfico y estado
 
-- [ ] **T04 — Definir y probar el canal fotográfico de Flutter** · 30 min · [RF-04] [RF-05] [RNF-01]
+- [x] **T04 — Definir y probar el canal fotográfico de Flutter** · 30 min · [RF-04] [RF-05] [RNF-01]
 
   **Depende de.** T02.
 
