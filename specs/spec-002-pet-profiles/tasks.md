@@ -72,13 +72,25 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** Cada envío tiene un solo resultado y el fallo conserva todos los valores y la foto pendiente. Ejecutar el cierre común con generación de código y registrar el commit atómico.
 
-- [ ] **T06 — Conectar cámara y selector nativos en Android** · 50 min · [RF-04] [RF-05] [RNF-01]
+- [x] **T06 — Conectar cámara y selector nativos en Android** · 50 min · [RF-04] [RF-05] [RNF-01]
 
   **Depende de.** T04.
 
   **Archivos.** Modificar `android/app/src/main/kotlin/com/example/kora/MainActivity.kt` y `android/app/src/main/AndroidManifest.xml`. Crear `android/app/src/main/res/xml/pet_photo_paths.xml`. Reutilizar las pruebas de contrato en `test/features/pets/platform_pet_photo_source_test.dart`.
 
   **Pruebas primero.** Antes del código nativo, definir los casos manuales de selección, captura, cancelación, cámara no disponible, URI ilegible, orientación y limpieza de temporales. Usar los resultados esperados del contrato Dart como oráculo de la comprobación del canal. Ejecutar el recorrido visible en T12, cuando el formulario esté conectado.
+
+  **Casos manuales para T12.**
+
+  | Caso | Resultado esperado del canal y del dispositivo |
+  |---|---|
+  | Seleccionar una imagen local en modo avión y confirmar | `pick` devuelve `photoJpeg` y `thumbnailJpeg`; el original conserva su ubicación y contenido. |
+  | Capturar y confirmar una imagen | `capture` devuelve ambos JPEG aunque la cámara no devuelva una URI en el resultado; el archivo temporal ya no existe al regresar. |
+  | Volver desde el selector o la cámara sin confirmar | El método devuelve `null`, la foto anterior sigue disponible en el borrador y se elimina cualquier temporal de captura. |
+  | Invocar captura en un dispositivo sin actividad de cámara | `capture` devuelve `unavailable` y no deja un temporal. |
+  | Seleccionar una imagen corrupta o una URI cuyo proveedor no puede abrirla sin red | `pick` devuelve `unreadable`; una denegación explícita del permiso devuelve `permissionDenied`. El borrador conserva la foto anterior. |
+  | Elegir imágenes con EXIF rotado o reflejado, una mayor de 1600 px y otra menor de 160 px | Ambos JPEG se ven derechos y conservan la proporción. Los lados mayores se limitan a 1600 y 160 px respectivamente; la imagen pequeña no se amplía. |
+  | Forzar la pérdida del proceso durante una captura y volver a abrir la app | El siguiente arranque elimina la captura abandonada, no aplica ningún resultado anterior y permite volver a capturar. |
 
   **Implementación.** Usar `ACTION_OPEN_DOCUMENT` y `ACTION_IMAGE_CAPTURE` con `EXTRA_OUTPUT` y la URI privada de `FileProvider`. Limitar permisos y directorio, manejar resultado perdido y limpiar temporales al terminar y al reiniciar. Corregir orientación y generar fuera del hilo de interfaz los JPEG de hasta 1600 y 160 píxeles.
 
