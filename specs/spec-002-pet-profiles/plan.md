@@ -1,6 +1,6 @@
 # SPEC-002 · Plan técnico de perfiles de mascotas
 
-**Estado:** DRAFT
+**Estado:** APPROVED
 
 El perfil se confirma en una sola escritura local que incluye sus datos y su foto. Inicio y la ficha observan esa misma información. Si una ficha resulta ilegible, Inicio mantiene el acceso a las demás y permite reintentar.
 
