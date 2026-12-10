@@ -34,7 +34,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** La prueba de dominio cubre cada regla y los errores conservan la entrada. Ejecutar el cierre común y registrar el commit atómico.
 
-- [ ] **T03 — Consultar y guardar perfiles con Drift** · 65 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-11] [RF-12] [RNF-01]
+- [x] **T03 — Consultar y guardar perfiles con Drift** · 65 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-11] [RF-12] [RNF-01]
 
   **Depende de.** T01 y T02.
 
