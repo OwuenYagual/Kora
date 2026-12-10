@@ -60,7 +60,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** El contrato Dart distingue selección, cancelación y fallo. T06, T07, T12 y T13 verifican el comportamiento nativo. Ejecutar el cierre común y registrar el commit atómico.
 
-- [ ] **T05 — Gestionar el borrador y la escritura con Riverpod** · 45 min · [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-10] [RF-11] [RNF-02]
+- [x] **T05 — Gestionar el borrador y la escritura con Riverpod** · 45 min · [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-10] [RF-11] [RNF-02]
 
   **Depende de.** T03 y T04.
 
