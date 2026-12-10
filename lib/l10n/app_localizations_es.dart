@@ -76,6 +76,131 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get petBack => 'Volver';
+
+  @override
+  String get petDetail => 'Ficha de mascota';
+
+  @override
+  String get petDetailLoading => 'Consultando la ficha';
+
+  @override
+  String get petDetailFailed => 'No se pudo abrir la ficha';
+
+  @override
+  String get petDetailMissing => 'No se encontró la ficha';
+
+  @override
+  String get petRegister => 'Registrar mascota';
+
+  @override
+  String get petEdit => 'Editar mascota';
+
+  @override
+  String get petName => 'Nombre';
+
+  @override
+  String get petSpecies => 'Especie';
+
+  @override
+  String get petChooseSpecies => 'Elige la especie';
+
+  @override
+  String get petSpeciesOther => 'Otra';
+
+  @override
+  String get petOtherSpecies => 'Escribe la especie';
+
+  @override
+  String get petBreed => 'Raza';
+
+  @override
+  String get petSex => 'Sexo';
+
+  @override
+  String get petSexMale => 'Macho';
+
+  @override
+  String get petSexFemale => 'Hembra';
+
+  @override
+  String get petUnknown => 'Sin especificar';
+
+  @override
+  String get petBirthDate => 'Fecha de nacimiento';
+
+  @override
+  String get petBirthDateInput => 'Fecha de nacimiento (AAAA-MM-DD)';
+
+  @override
+  String petRequiredField(String label) {
+    return '$label (campo obligatorio)';
+  }
+
+  @override
+  String get petRequiredError => 'Completa este campo';
+
+  @override
+  String get petLengthError => 'Usa hasta 80 caracteres';
+
+  @override
+  String get petInvalidDate => 'Introduce una fecha válida';
+
+  @override
+  String get petFutureDate => 'La fecha no puede ser posterior a hoy';
+
+  @override
+  String get petPhoto => 'Foto de la mascota';
+
+  @override
+  String get petAddPhoto => 'Añadir foto';
+
+  @override
+  String get petCapturePhoto => 'Tomar foto';
+
+  @override
+  String get petPickPhoto => 'Elegir del dispositivo';
+
+  @override
+  String get petReplacePhoto => 'Cambiar foto';
+
+  @override
+  String get petRemovePhoto => 'Quitar foto';
+
+  @override
+  String get petPhotoDenied =>
+      'No se concedió permiso para abrir la cámara o la foto';
+
+  @override
+  String get petPhotoUnavailable =>
+      'La cámara o el selector de fotos no está disponible';
+
+  @override
+  String get petPhotoUnreadable => 'No se pudo abrir la foto';
+
+  @override
+  String get petSave => 'Guardar';
+
+  @override
+  String get petSaving => 'Guardando…';
+
+  @override
+  String get petSaveFailed => 'No se guardó la ficha';
+
+  @override
+  String get petDiscardTitle => '¿Descartar cambios?';
+
+  @override
+  String get petDiscardMessage =>
+      'Se perderán los cambios de esta ficha, incluida la foto.';
+
+  @override
+  String get petKeepEditing => 'Seguir editando';
+
+  @override
+  String get petDiscard => 'Descartar cambios';
+
+  @override
   String get appearance => 'Apariencia';
 
   @override

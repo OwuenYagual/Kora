@@ -122,7 +122,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** Una fila ilegible no oculta las legibles ni activa el estado vacío. Inicio y Ajustes conservan su comportamiento durante el cambio de fuente. Ejecutar el cierre común con generación de código y localizaciones y registrar el commit atómico.
 
-- [ ] **T09 — Construir la ficha y el formulario de perfiles** · 65 min · [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T09 — Construir la ficha y el formulario de perfiles** · 65 min · [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T05.
 
