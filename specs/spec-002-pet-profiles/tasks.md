@@ -22,7 +22,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** La instalación nueva y la migrada coinciden, la reversión conserva v1 y pasan las regresiones de arranque e Inicio. Ejecutar el cierre común con generación de código y registrar el commit atómico.
 
-- [ ] **T02 — Validar el borrador y los datos del perfil** · 35 min · [RF-02] [RF-03] [RF-05] [RF-10]
+- [x] **T02 — Validar el borrador y los datos del perfil** · 35 min · [RF-02] [RF-03] [RF-05] [RF-10]
 
   **Depende de.** T01.
 
