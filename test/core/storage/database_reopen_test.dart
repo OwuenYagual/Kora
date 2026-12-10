@@ -134,7 +134,7 @@ void main() {
       await db.customStatement(
         "INSERT INTO appearance_preference (id, mode, updated_at_utc_ms) VALUES (1, 'dark', 456)",
       );
-      await db.customStatement('PRAGMA user_version = 2');
+      await db.customStatement('PRAGMA user_version = 3');
       await first.close();
 
       final original = await file.readAsBytes();

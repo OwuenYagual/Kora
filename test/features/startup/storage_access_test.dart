@@ -30,10 +30,7 @@ void main() {
       expect(await access.check(), StorageAccessResult.confirmed);
       expect(await probeBit(), 0);
       expect(await db.select(db.appearancePreference).get(), isEmpty);
-      expect(
-        (await db.select(db.initialRegistryState).getSingle()).state,
-        'empty',
-      );
+      expect(await db.customSelect('SELECT * FROM pets').get(), isEmpty);
     });
 
     test(
@@ -43,7 +40,11 @@ void main() {
           "INSERT INTO appearance_preference (id, mode, updated_at_utc_ms) VALUES (1, 'unknown', 123)",
         );
         final preference = await db.select(db.appearancePreference).getSingle();
-        final registry = await db.select(db.initialRegistryState).getSingle();
+        await db.customStatement("""
+          INSERT INTO pets (name, species, photo_jpeg, thumbnail_jpeg)
+          VALUES ('Luna', 'cat', X'FFD8', X'FFD9')
+        """);
+        final pet = await db.customSelect('SELECT * FROM pets').getSingle();
         await db.customStatement('PRAGMA query_only = ON');
         expect(await probeBit(), 0);
         expect(await access.check(), StorageAccessResult.writeUnavailable);
@@ -51,6 +52,10 @@ void main() {
         expect(
           await db.select(db.appearancePreference).getSingle(),
           preference,
+        );
+        expect(
+          (await db.customSelect('SELECT * FROM pets').getSingle()).data,
+          pet.data,
         );
 
         await db.customStatement('PRAGMA query_only = OFF');
@@ -60,7 +65,10 @@ void main() {
           await db.select(db.appearancePreference).getSingle(),
           preference,
         );
-        expect(await db.select(db.initialRegistryState).getSingle(), registry);
+        expect(
+          (await db.customSelect('SELECT * FROM pets').getSingle()).data,
+          pet.data,
+        );
       },
     );
 

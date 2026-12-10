@@ -10,7 +10,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 1. Persistencia local
 
-- [ ] **T01 — Migrar el almacenamiento local al esquema v2** · 60 min · [RF-01] [RF-12] [RNF-01]
+- [x] **T01 — Migrar el almacenamiento local al esquema v2** · 60 min · [RF-01] [RF-12] [RNF-01]
 
   **Depende de.** Base Flutter de SPEC-001 indicada en el plan.
 

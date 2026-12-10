@@ -11,14 +11,12 @@ class DriftHomeRepository implements HomeRepository {
   Future<PetRegistryStatus> readRegistryStatus() async {
     try {
       final database = await _openDatabase();
-      final registry = await database
-          .select(database.initialRegistryState)
+      final pet = await database
+          .customSelect('SELECT id FROM pets LIMIT 1')
           .getSingleOrNull();
-      return switch (registry) {
-        InitialRegistryStateData(id: 1, state: 'empty') =>
-          PetRegistryStatus.confirmedEmpty,
-        _ => PetRegistryStatus.queryFailed,
-      };
+      return pet == null
+          ? PetRegistryStatus.confirmedEmpty
+          : PetRegistryStatus.queryFailed;
     } catch (_) {
       return PetRegistryStatus.queryFailed;
     }

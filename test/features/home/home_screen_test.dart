@@ -95,75 +95,78 @@ void main() {
     _expectSelected(tester, 'Inicio', selected: true);
   });
 
-  testWidgets('retry reads only Home and recovers after the row is restored', (
-    tester,
-  ) async {
-    final table = database.initialRegistryState;
-    final initial = await database.select(table).getSingle();
-    await database.delete(table).go();
+  testWidgets(
+    'retry reads only Home and recovers after the table is restored',
+    (tester) async {
+      await database.customStatement(
+        'ALTER TABLE pets RENAME TO unavailable_pets',
+      );
 
-    await tester.pumpWidget(app());
-    await tester.pump();
-    queries.single.complete();
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(app());
+      await tester.pump();
+      queries.single.complete();
+      await tester.pumpAndSettle();
 
-    final retry = find.widgetWithText(FilledButton, _retry);
-    expect(find.text(_failed), findsOneWidget);
-    expect(find.text(_empty), findsNothing);
-    expect(find.text(_openSettings), findsNothing);
-    expect(retry, findsOneWidget);
-    expect(
-      tester.getSemantics(find.bySemanticsLabel(_failed)),
-      isSemantics(label: _failed, isLiveRegion: true),
-    );
+      final retry = find.widgetWithText(FilledButton, _retry);
+      expect(find.text(_failed), findsOneWidget);
+      expect(find.text(_empty), findsNothing);
+      expect(find.text(_openSettings), findsNothing);
+      expect(retry, findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(_failed)),
+        isSemantics(label: _failed, isLiveRegion: true),
+      );
 
-    await tester.tap(_tab('Ajustes'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(SectionLayout, 'Ajustes'), findsOneWidget);
-    await tester.tap(_tab('Inicio'));
-    await tester.pumpAndSettle();
-    expect(retry, findsOneWidget);
-    expect(queries, hasLength(1));
+      await tester.tap(_tab('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(SectionLayout, 'Ajustes'), findsOneWidget);
+      await tester.tap(_tab('Inicio'));
+      await tester.pumpAndSettle();
+      expect(retry, findsOneWidget);
+      expect(queries, hasLength(1));
 
-    await tester.tap(retry);
-    await tester.tap(retry);
-    await tester.pump();
-    expect(queries, hasLength(2));
-    expect(find.text(_loading), findsOneWidget);
-    expect(retry, findsNothing);
-    expect(find.text(_empty), findsNothing);
-    _expectSelected(tester, 'Inicio', selected: true);
-    expect(_tab('Ajustes').hitTestable(), findsOneWidget);
+      await tester.tap(retry);
+      await tester.tap(retry);
+      await tester.pump();
+      expect(queries, hasLength(2));
+      expect(find.text(_loading), findsOneWidget);
+      expect(retry, findsNothing);
+      expect(find.text(_empty), findsNothing);
+      _expectSelected(tester, 'Inicio', selected: true);
+      expect(_tab('Ajustes').hitTestable(), findsOneWidget);
 
-    queries.last.complete();
-    await tester.pumpAndSettle();
-    expect(find.text(_failed), findsOneWidget);
-    expect(retry, findsOneWidget);
+      queries.last.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(_failed), findsOneWidget);
+      expect(retry, findsOneWidget);
 
-    await database.into(table).insert(initial);
-    await tester.tap(retry);
-    await tester.pump();
-    expect(queries, hasLength(3));
-    expect(find.text(_loading), findsOneWidget);
-    expect(find.text(_empty), findsNothing);
+      await database.customStatement(
+        'ALTER TABLE unavailable_pets RENAME TO pets',
+      );
+      await tester.tap(retry);
+      await tester.pump();
+      expect(queries, hasLength(3));
+      expect(find.text(_loading), findsOneWidget);
+      expect(find.text(_empty), findsNothing);
 
-    await tester.tap(_tab('Ajustes'));
-    await tester.pumpAndSettle();
-    queries.last.complete();
-    await tester.pumpAndSettle();
-    _expectSelected(tester, 'Ajustes', selected: true);
-    expect(find.text(_empty), findsNothing);
+      await tester.tap(_tab('Ajustes'));
+      await tester.pumpAndSettle();
+      queries.last.complete();
+      await tester.pumpAndSettle();
+      _expectSelected(tester, 'Ajustes', selected: true);
+      expect(find.text(_empty), findsNothing);
 
-    await tester.tap(_tab('Inicio'));
-    await tester.pumpAndSettle();
-    expect(find.text(_empty), findsOneWidget);
-    expect(find.text(_openSettings), findsOneWidget);
-    expect(find.text(_failed), findsNothing);
-    expect(retry, findsNothing);
-    expect(queries, hasLength(3));
-    expect(storageChecks, 1);
-    _expectSelected(tester, 'Inicio', selected: true);
-  });
+      await tester.tap(_tab('Inicio'));
+      await tester.pumpAndSettle();
+      expect(find.text(_empty), findsOneWidget);
+      expect(find.text(_openSettings), findsOneWidget);
+      expect(find.text(_failed), findsNothing);
+      expect(retry, findsNothing);
+      expect(queries, hasLength(3));
+      expect(storageChecks, 1);
+      _expectSelected(tester, 'Inicio', selected: true);
+    },
+  );
 }
 
 Finder _tab(String label) => find.byWidgetPredicate(

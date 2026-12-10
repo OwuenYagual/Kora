@@ -48,9 +48,9 @@ void main() {
       final probeTable = database.storageProbe;
       final probe = await database.select(probeTable).getSingle();
       await database.delete(probeTable).go();
-      final registry = database.initialRegistryState;
-      final initialRegistry = await database.select(registry).getSingle();
-      await database.delete(registry).go();
+      await database.customStatement(
+        'ALTER TABLE pets RENAME TO unavailable_pets',
+      );
       await database
           .into(database.appearancePreference)
           .insert(
@@ -146,7 +146,9 @@ void main() {
       await _tap(tester, _tab('Ajustes'));
       _expectTabs(tester, 'Ajustes');
       await _tap(tester, _tab('Inicio'));
-      await database.into(registry).insert(initialRegistry);
+      await database.customStatement(
+        'ALTER TABLE unavailable_pets RENAME TO pets',
+      );
       await _tapButton(tester, 'Reintentar');
       await _expectMessage(tester, empty, brightness);
       await _tapButton(tester, 'Abrir Ajustes');

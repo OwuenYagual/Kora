@@ -9,10 +9,4 @@ CREATE TABLE appearance_preference (
   updated_at_utc_ms INTEGER NOT NULL
 );
 
-CREATE TABLE initial_registry_state (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  state TEXT NOT NULL CHECK (state = 'empty')
-);
-
 @create: INSERT INTO storage_probe (id, probe_bit) VALUES (1, 0);
-@create: INSERT INTO initial_registry_state (id, state) VALUES (1, 'empty');
