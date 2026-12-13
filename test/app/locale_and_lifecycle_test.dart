@@ -24,13 +24,14 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
-    'profiles, photo and appearance survive a fresh SQLite connection',
+    'profiles survive reopening and vaccine drafts survive resuming',
     (tester) async {
       final platform = tester.platformDispatcher;
       platform.localesTestValue = const [Locale('en', 'US')];
       platform.platformBrightnessTestValue = Brightness.light;
       addTearDown(platform.clearLocalesTestValue);
       addTearDown(platform.clearPlatformBrightnessTestValue);
+      addTearDown(platform.clearTextScaleFactorTestValue);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 640);
       addTearDown(tester.view.reset);
@@ -183,6 +184,116 @@ void main() {
               .getSingle();
           expect(saved.data['photo_jpeg'], orderedEquals(jpeg));
           expect(saved.data['thumbnail_jpeg'], orderedEquals(jpeg));
+          if (reopening) {
+            platform.textScaleFactorTestValue = 2;
+            tester.view.physicalSize = const Size(320, 568);
+            for (final (label, brightness) in [
+              ('Oscuro', Brightness.dark),
+              ('Claro', Brightness.light),
+            ]) {
+              await tap('Ajustes');
+              await tap(label);
+              await back();
+              final history = find.bySemanticsLabel(
+                'Vacunas de Luna, Conejo, 2 de 2',
+              );
+              await tester.ensureVisible(history);
+              await tester.pumpAndSettle();
+              expect(
+                tester.getSize(history).shortestSide,
+                greaterThanOrEqualTo(48),
+              );
+              expect(
+                tester.getSemantics(history),
+                isSemantics(
+                  label: 'Vacunas de Luna, Conejo, 2 de 2',
+                  isButton: true,
+                  hasTapAction: true,
+                ),
+              );
+              await tester.tap(history);
+              await tester.pumpAndSettle();
+              await tap('Registrar vacuna');
+              final name = find.byKey(const ValueKey('vaccination-name'));
+              final applied = find.byKey(const ValueKey('vaccination-applied'));
+              tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+              await tester.ensureVisible(name);
+              await tester.enterText(name, 'Triple');
+              await tester.pumpAndSettle();
+              EditableText input(Finder field) => tester.widget<EditableText>(
+                find.descendant(of: field, matching: find.byType(EditableText)),
+              );
+              final nameInput = input(name);
+              final appliedInput = input(applied);
+              expect(tester.testTextInput.isVisible, isTrue);
+              expect(nameInput.focusNode.hasFocus, isTrue);
+              expect(
+                tester.getSize(name).shortestSide,
+                greaterThanOrEqualTo(48),
+              );
+              expect(
+                find.bySemanticsLabel(
+                  RegExp(r'Nombre de la vacuna \(campo obligatorio\)'),
+                ),
+                findsAtLeastNWidgets(1),
+              );
+              await _resumeAfterBrightnessChange(
+                tester,
+                brightness == Brightness.light
+                    ? Brightness.dark
+                    : Brightness.light,
+              );
+              final context = tester.element(name);
+              expect(nameInput.controller.text, 'Triple');
+              expect(nameInput.focusNode.hasFocus, isTrue);
+              expect(Theme.of(context).brightness, brightness);
+              expect(Localizations.localeOf(context), const Locale('es'));
+              expect(MediaQuery.textScalerOf(context).scale(16), 32);
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              await tester.pumpAndSettle();
+              expect(appliedInput.focusNode.hasFocus, isTrue);
+              expect(
+                find.bySemanticsLabel(
+                  RegExp(r'Fecha de aplicación .*campo obligatorio'),
+                ),
+                findsAtLeastNWidgets(1),
+              );
+              final save = find.widgetWithText(FilledButton, 'Guardar');
+              await tester.ensureVisible(save);
+              await tester.pumpAndSettle();
+              expect(save.hitTestable(), findsOneWidget);
+              expect(
+                tester.getSize(save).shortestSide,
+                greaterThanOrEqualTo(48),
+              );
+              expect(
+                tester.getSemantics(find.bySemanticsLabel('Guardar')),
+                isSemantics(
+                  label: 'Guardar',
+                  isButton: true,
+                  hasTapAction: true,
+                ),
+              );
+              await tap('Guardar');
+              expect(
+                find.bySemanticsLabel(RegExp('Completa este campo')),
+                findsAtLeastNWidgets(1),
+              );
+              tester.view.resetViewInsets();
+              await back();
+              await tap('Seguir editando');
+              expect(nameInput.controller.text, 'Triple');
+              await back();
+              await tap('Descartar cambios');
+              expect(
+                find.text('Aún no hay vacunas registradas para esta mascota'),
+                findsOneWidget,
+              );
+              await back();
+              expect(_tab('Inicio'), findsOneWidget);
+              expect(tester.takeException(), isNull);
+            }
+          }
         } finally {
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(Duration.zero);

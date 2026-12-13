@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:drift/native.dart';
@@ -18,6 +19,296 @@ import 'package:kora/shared/widgets/section_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('vaccinations survive SQLite failures and a fresh app session', (
+    tester,
+  ) async {
+    final directory = Directory.systemTemp.createTempSync('kora-vaccinations-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final file = File('${directory.path}/vaccinations.sqlite');
+    const empty = 'Aún no hay vacunas registradas para esta mascota';
+    const noneDue = 'No hay próximas dosis sin completar';
+    const partial = 'Historial incompleto: 1 entrada ilegible';
+    const homeHistory = 'Vacunas de Luna, Gato, 2 de 2';
+    const pet = 'Luna, Gato, 2 de 2';
+    late MaterialLocalizations dates;
+    String date(int month, int day) =>
+        dates.formatCompactDate(DateTime.utc(2024, month, day));
+    String due() => 'Próxima dosis prevista para ${date(2, 1)}';
+    String actual() => 'Fecha real de aplicación ${date(2, 4)}';
+    Finder original() => find.bySemanticsLabel(
+      'Triple. Aplicada el ${date(1, 2)}. ${due()}. Completada',
+    );
+
+    Future<void> tap(Finder target) async {
+      await _tap(tester, target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> press(String label) async {
+      final target = find.text(label);
+      await tester.ensureVisible(target);
+      await tester.pump();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    Finder field(String name) => find.byKey(ValueKey('vaccination-$name'));
+
+    Future<void> enter(String name, String value) async {
+      await tester.ensureVisible(field(name));
+      await tester.enterText(field(name), value);
+      await tester.pump();
+    }
+
+    String input(String name) =>
+        tester.widget<TextFormField>(field(name)).controller!.text;
+
+    Future<void> openForm(String name, String applied) async {
+      await press('Registrar vacuna');
+      expect(_tab('Inicio'), findsNothing);
+      await enter('name', name);
+      await enter('applied', applied);
+    }
+
+    Future<void> selectPrevision() async {
+      expect(find.text('¿Corresponde a una dosis prevista?'), findsOneWidget);
+      final option = find.byType(RadioListTile<int>);
+      await tap(option);
+      expect(
+        tester.getSemantics(option).getSemanticsData().label,
+        contains('prevista para ${date(2, 1)}'),
+      );
+      await press('Marcar como completada');
+    }
+
+    for (final reopening in [false, true]) {
+      final database = AppDatabase(NativeDatabase(file));
+      Future<AppDatabase> open() async => database;
+      try {
+        if (!reopening) {
+          await database.customStatement('''
+            INSERT INTO pets (id, name, species, birth_date) VALUES
+              (1, 'Luna', 'cat', NULL), (2, 'Luna', 'cat', '2024-01-01');
+            INSERT INTO vaccinations (pet_id, name, applied_on)
+              VALUES (1, 'Rabia', '2024-01-01');
+          ''');
+        }
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              storageAccessProvider.overrideWithValue(
+                DriftStorageAccess(open, releaseDatabase: database.close),
+              ),
+              appearanceRepositoryProvider.overrideWithValue(
+                DriftAppearanceRepository(open),
+              ),
+              petRepositoryProvider.overrideWithValue(
+                DriftPetRepository(
+                  open,
+                  countGraphemes: (text) => text.characters.length,
+                  localToday: DateTime.now,
+                ),
+              ),
+              vaccinationRepositoryProvider.overrideWithValue(
+                DriftVaccinationRepository(
+                  open,
+                  countGraphemes: (text) => text.characters.length,
+                ),
+              ),
+            ],
+            child: const KoraApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        dates = MaterialLocalizations.of(tester.element(_tab('Inicio')));
+
+        if (!reopening) {
+          await tap(_tab('Ajustes'));
+          await tap(_option('Oscuro'));
+          await tester.pumpAndSettle();
+          await tap(_tab('Inicio'));
+          await tap(find.bySemanticsLabel(homeHistory));
+          expect(find.bySemanticsLabel(pet), findsOneWidget);
+          expect(find.text(empty), findsOneWidget);
+          expect(find.text('Rabia'), findsNothing);
+          expect(_tab('Inicio'), findsNothing);
+
+          final longName = 'a' * 81;
+          final longNotes = 'b' * 501;
+          await openForm(longName, '2024-02-30');
+          await enter('notes', longNotes);
+          await press('Guardar');
+          expect(find.text('Usa hasta 80 caracteres'), findsOneWidget);
+          expect(find.text('Usa hasta 500 caracteres'), findsOneWidget);
+          expect(find.text('Introduce una fecha válida'), findsOneWidget);
+          expect(input('name'), longName);
+          expect(input('notes'), longNotes);
+          await enter('name', 'a' * 80);
+          await enter('applied', '2024-01-01');
+          await enter('notes', 'b' * 500);
+          await press('Guardar');
+          expect(find.text('a' * 80), findsOneWidget);
+
+          await openForm('Triple', '2024-01-02');
+          await enter('due', '2024-02-01');
+          await enter('notes', 'Control inicial');
+          await press('Guardar');
+          await openForm(' TRIPLE ', '2024-01-02');
+          await press('Guardar');
+          await press('Revisar');
+          expect(input('name'), ' TRIPLE ');
+          await press('Guardar');
+          await press('Guardar de todas formas');
+          final duplicate = find.bySemanticsLabel(
+            'TRIPLE, 1 de 2. Aplicada el ${date(1, 2)}',
+          );
+          expect(duplicate, findsOneWidget);
+          expect(
+            find.bySemanticsLabel(RegExp(r'^Triple, 2 de 2\.')),
+            findsOneWidget,
+          );
+          await tap(duplicate);
+          await press('Eliminar vacuna');
+          expect(
+            find.textContaining('TRIPLE, 1 de 2'),
+            findsAtLeastNWidgets(1),
+          );
+          await press('Cancelar');
+          await press('Eliminar vacuna');
+          await press('Eliminar');
+          expect(duplicate, findsNothing);
+
+          await back();
+          expect(_tab('Inicio'), findsOneWidget);
+          await tap(find.bySemanticsLabel(pet));
+          expect(find.text(due()), findsOneWidget);
+          await press('Triple');
+          await back();
+          expect(find.text('Próximas dosis'), findsOneWidget);
+          await press('Vacunas');
+          await openForm('Triple', '2024-02-04');
+          await database.customStatement('''
+            CREATE TRIGGER reject_link BEFORE INSERT ON vaccination_completions
+            BEGIN SELECT RAISE(ABORT, 'reject link'); END;
+          ''');
+          await press('Guardar');
+          await selectPrevision();
+          const failed = 'No se guardó la vacuna';
+          expect(find.bySemanticsLabel(failed), findsOneWidget);
+          expect(
+            tester.getSemantics(find.bySemanticsLabel(failed)),
+            isSemantics(label: failed, isLiveRegion: true),
+          );
+          expect(input('applied'), '2024-02-04');
+          expect(
+            await database.select(database.vaccinations).get(),
+            hasLength(3),
+          );
+          expect(
+            await database.select(database.vaccinationCompletions).get(),
+            isEmpty,
+          );
+          await database.customStatement('DROP TRIGGER reject_link');
+          await press('Reintentar');
+          final completion = await database
+              .select(database.vaccinationCompletions)
+              .getSingle();
+          expect(completion.petId, 2);
+          expect(find.text('Completada'), findsOneWidget);
+
+          await tap(original());
+          expect(find.text(due()), findsOneWidget);
+          expect(find.text(actual()), findsOneWidget);
+          await press('Editar');
+          expect(input('notes'), 'Control inicial');
+          await enter('notes', 'Borrador');
+          await back();
+          await press('Descartar cambios');
+          expect(find.text('Control inicial'), findsOneWidget);
+          await press('Editar');
+          await enter('notes', 'Control confirmado');
+          await press('Guardar');
+          expect(find.text('Control confirmado'), findsOneWidget);
+          await back();
+          await back();
+          expect(find.text(noneDue), findsOneWidget);
+          await back();
+
+          await database.customInsert(
+            '''
+            INSERT INTO vaccinations (pet_id, name, applied_on)
+              VALUES (2, 'Ilegible', '2024-02-30');
+          ''',
+            updates: {database.vaccinations},
+          );
+          await tap(find.bySemanticsLabel(homeHistory));
+          expect(find.bySemanticsLabel(partial), findsOneWidget);
+          expect(find.text('Registrar vacuna'), findsOneWidget);
+          expect(
+            find.text(
+              'Solo se comprobarán las coincidencias de las entradas disponibles',
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(empty), findsNothing);
+          expect(find.text('Ilegible'), findsNothing);
+          await press('Registrar vacuna');
+          expect(field('name'), findsOneWidget);
+          await back();
+          await database.customStatement(
+            'ALTER TABLE vaccination_completions RENAME TO unavailable_completions',
+          );
+          await press('Reintentar');
+          expect(
+            find.text('No se pudo consultar el historial'),
+            findsOneWidget,
+          );
+          expect(find.text('Registrar vacuna'), findsNothing);
+          expect(find.text(empty), findsNothing);
+          await database.customStatement(
+            'ALTER TABLE unavailable_completions RENAME TO vaccination_completions',
+          );
+          await press('Reintentar');
+          expect(find.text(partial), findsOneWidget);
+          expect(find.text('Completada'), findsOneWidget);
+        } else {
+          expect(
+            Theme.of(tester.element(_tab('Inicio'))).brightness,
+            Brightness.dark,
+          );
+          await tap(find.bySemanticsLabel('Vacunas de Luna, Gato, 1 de 2'));
+          expect(find.text('Rabia'), findsOneWidget);
+          expect(find.text('Triple'), findsNothing);
+          await back();
+          await tap(find.bySemanticsLabel(homeHistory));
+          expect(find.text('Rabia'), findsNothing);
+          expect(find.text('Triple'), findsNWidgets(2));
+          expect(find.text(partial), findsOneWidget);
+          expect(find.text('Completada'), findsOneWidget);
+          await tap(original());
+          expect(find.text('Control confirmado'), findsOneWidget);
+          expect(find.text(due()), findsOneWidget);
+          expect(find.text(actual()), findsOneWidget);
+          final stored = await database.select(database.vaccinations).get();
+          expect(stored, hasLength(5));
+          expect(
+            stored.where((dose) => dose.appliedOn == '2024-02-30').single.name,
+            'Ilegible',
+          );
+        }
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(Duration.zero);
+        await database.close();
+      }
+    }
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('the Spanish journey is accessible with large $brightness text', (
       tester,

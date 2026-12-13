@@ -210,7 +210,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 4. Aceptación
 
-- [ ] **T17 — Verificar el recorrido completo sobre SQLite real** · 45 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-13] [RF-14] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06]
+- [x] **T17 — Verificar el recorrido completo sobre SQLite real** · 45 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-13] [RF-14] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06]
 
   **Depende de.** T16.
 
@@ -221,6 +221,8 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
   **Verificación.** Ejecutar con pantalla estrecha, texto máximo, teclado visible, claro y oscuro, dispositivo en inglés y regreso desde segundo plano. Comprobar en el árbol semántico ordinales, campos, foco, acciones, anuncios de estado y áreas de al menos 48 × 48 dp.
 
   **Hecho cuando:** El recorrido automatizado conserva los datos confirmados y el aislamiento, sin simular Drift. La semántica queda cubierta en host y la experiencia de lector se contrasta en dispositivo. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `test(vaccinations): cover offline vaccination journeys and semantics [SPEC-003]`.
+
+  **Evidencia de host.** Recorrido de KoraApp con archivo SQLite temporal compartido y reapertura, fallos de lectura y de escritura provocados en SQLite, y comprobaciones de semántica y reanudación con teclado, pantalla estrecha, texto al 200 %, dispositivo en inglés y ambos temas. Formato sin cambios, análisis sin incidencias y 241 pruebas aprobadas.
 
 - [ ] **T18 — Validar el recorrido offline en Android con TalkBack** · 40 min · [RF-01] [RF-06] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06]
 
