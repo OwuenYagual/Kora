@@ -18,6 +18,12 @@ abstract interface class VaccinationRepository {
     VaccinationDraft draft, [
     VaccinationDecisions decisions = const VaccinationDecisions(),
   ]);
+
+  Future<VaccinationWriteResult> delete(
+    int petId,
+    Vaccination original, [
+    VaccinationDecisions decisions = const VaccinationDecisions(),
+  ]);
 }
 
 sealed class VaccinationWriteResult {
@@ -26,6 +32,12 @@ sealed class VaccinationWriteResult {
 
 final class VaccinationSaved extends VaccinationWriteResult {
   const VaccinationSaved(this.id);
+
+  final int id;
+}
+
+final class VaccinationDeleted extends VaccinationWriteResult {
+  const VaccinationDeleted(this.id);
 
   final int id;
 }
@@ -168,39 +180,81 @@ final class VaccinationUnlinkQuestion extends VaccinationQuestion {
   bool _matches(VaccinationUnlinkQuestion other) =>
       attempt == other.attempt &&
       unreadableCount == other.unreadableCount &&
-      effects.length == other.effects.length &&
-      effects.indexed.every(
-        (indexed) => indexed.$2._version == other.effects[indexed.$1]._version,
-      );
+      _sameEffects(effects, other.effects);
 }
+
+final class VaccinationDeleteQuestion extends VaccinationQuestion {
+  VaccinationDeleteQuestion({
+    required this.original,
+    required this.ordinal,
+    required Iterable<VaccinationLinkEffect> effects,
+    required this.unreadableCount,
+  }) : effects = List.unmodifiable(effects);
+
+  final Vaccination original;
+  final VaccinationOrdinal? ordinal;
+  final List<VaccinationLinkEffect> effects;
+  final int unreadableCount;
+  bool _used = false;
+
+  VaccinationDecisions confirm() => VaccinationDecisions._(deletion: this);
+
+  bool matches(VaccinationDeleteQuestion other) =>
+      sameVaccinationVersion(original, other.original) &&
+      ordinal == other.ordinal &&
+      unreadableCount == other.unreadableCount &&
+      _sameEffects(effects, other.effects);
+}
+
+bool _sameEffects(
+  List<VaccinationLinkEffect> first,
+  List<VaccinationLinkEffect> second,
+) =>
+    first.length == second.length &&
+    first.indexed.every(
+      (indexed) => indexed.$2._version == second[indexed.$1]._version,
+    );
 
 class VaccinationDecisions {
   const VaccinationDecisions()
     : _duplicate = null,
       _forecast = null,
-      _unlink = null;
+      _unlink = null,
+      _deletion = null;
 
   const VaccinationDecisions._({
     VaccinationDuplicateQuestion? duplicate,
     ({VaccinationForecastQuestion question, int? sourceId})? forecast,
     VaccinationUnlinkQuestion? unlink,
+    VaccinationDeleteQuestion? deletion,
   }) : _duplicate = duplicate,
        _forecast = forecast,
-       _unlink = unlink;
+       _unlink = unlink,
+       _deletion = deletion;
 
   final VaccinationDuplicateQuestion? _duplicate;
   final ({VaccinationForecastQuestion question, int? sourceId})? _forecast;
   final VaccinationUnlinkQuestion? _unlink;
+  final VaccinationDeleteQuestion? _deletion;
 
   bool get hasDuplicateApproval => _duplicate != null;
   bool get hasForecastAnswer => _forecast != null;
   bool get hasUnlinkApproval => _unlink != null;
+  bool get hasDeleteApproval => _deletion != null;
 
   bool approvesDuplicates(VaccinationDuplicateQuestion question) =>
       _duplicate?._matches(question) ?? false;
 
   bool approvesUnlink(VaccinationUnlinkQuestion question) =>
       _unlink?._matches(question) ?? false;
+
+  /// A delete confirmation authorizes a single attempt, including failed writes.
+  VaccinationDeleteQuestion? takeDeleteApproval() {
+    final question = _deletion;
+    if (question == null || question._used) return null;
+    question._used = true;
+    return question;
+  }
 
   /// A null answer means unanswered or expired. An answer with a null source
   /// means the person explicitly chose to continue without a link.

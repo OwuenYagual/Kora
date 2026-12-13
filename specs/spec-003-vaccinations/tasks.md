@@ -98,7 +98,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Editar nunca crea otra aplicación ni confirma una previsión por sí solo. La ficha y el historial reflejan únicamente cambios confirmados. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): update vaccinations and preserve compatible dose links [SPEC-003]`.
 
-- [ ] **T08 — Eliminar una aplicación y recuperar sus previsiones** · 40 min · [RF-10] [RF-12] [RF-13] [RF-16] [RF-17] [RNF-01] [RNF-05]
+- [x] **T08 — Eliminar una aplicación y recuperar sus previsiones** · 40 min · [RF-10] [RF-12] [RF-13] [RF-16] [RF-17] [RNF-01] [RNF-05]
 
   **Depende de.** T07.
 

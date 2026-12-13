@@ -51,7 +51,9 @@ class DriftVaccinationRepository implements VaccinationRepository {
     VaccinationDraft draft, [
     VaccinationDecisions decisions = const VaccinationDecisions(),
   ]) => _write(petId, (db, snapshot, birthDate) async {
-    if (decisions.hasUnlinkApproval) return const VaccinationConflict();
+    if (decisions.hasUnlinkApproval || decisions.hasDeleteApproval) {
+      return const VaccinationConflict();
+    }
     final validation = _validateDraft(draft, birthDate);
     if (validation case VaccinationDraftErrors errors) {
       return VaccinationInvalid(errors);
@@ -128,7 +130,9 @@ class DriftVaccinationRepository implements VaccinationRepository {
     VaccinationDecisions decisions = const VaccinationDecisions(),
   ]) =>
       _withOriginal(petId, original, (db, snapshot, birthDate, current) async {
-        if (decisions.hasForecastAnswer) return const VaccinationConflict();
+        if (decisions.hasForecastAnswer || decisions.hasDeleteApproval) {
+          return const VaccinationConflict();
+        }
         final validation = _validateDraft(draft, birthDate);
         if (validation case VaccinationDraftErrors errors) {
           return VaccinationInvalid(errors);
@@ -194,6 +198,34 @@ class DriftVaccinationRepository implements VaccinationRepository {
         return VaccinationSaved(current.id);
       });
 
+  @override
+  Future<VaccinationWriteResult> delete(
+    int petId,
+    Vaccination original, [
+    VaccinationDecisions decisions = const VaccinationDecisions(),
+  ]) {
+    final approval = decisions.takeDeleteApproval();
+    return _withOriginal(petId, original, (db, snapshot, _, current) async {
+      final links = vaccinationLinksToRemove(snapshot, current.id);
+      final question = VaccinationDeleteQuestion(
+        original: current,
+        ordinal: snapshot.ordinalById[current.id],
+        effects: _linkEffects(snapshot, links, current.id),
+        unreadableCount: snapshot.unreadableCount,
+      );
+      if (approval == null || !approval.matches(question)) return question;
+
+      await _removeLinks(db, links);
+      final affected =
+          await (db.delete(db.vaccinations)..where(
+                (row) => row.petId.equals(petId) & row.id.equals(current.id),
+              ))
+              .go();
+      _requireOneChange(affected);
+      return VaccinationDeleted(current.id);
+    });
+  }
+
   Future<VaccinationWriteResult> _withOriginal(
     int petId,
     Vaccination original,
@@ -236,8 +268,8 @@ class DriftVaccinationRepository implements VaccinationRepository {
   List<VaccinationLinkEffect> _linkEffects(
     VaccinationSnapshot snapshot,
     Iterable<VaccinationCompletion> links,
-    int editedId, {
-    required Vaccination replacement,
+    int targetId, {
+    Vaccination? replacement,
   }) {
     final byId = {for (final entry in snapshot.history) entry.id: entry};
     return [
@@ -245,11 +277,11 @@ class DriftVaccinationRepository implements VaccinationRepository {
         VaccinationLinkEffect(
           source: byId[link.sourceId]!,
           actual: byId[link.actualId]!,
-          restoredDueOn: link.sourceId == editedId
-              ? replacement.nextDueOn
+          restoredDueOn: link.sourceId == targetId
+              ? replacement?.nextDueOn
               : byId[link.sourceId]!.nextDueOn,
-          remainingActualOn: link.actualId == editedId
-              ? replacement.appliedOn
+          remainingActualOn: link.actualId == targetId
+              ? replacement?.appliedOn
               : byId[link.actualId]!.appliedOn,
         ),
     ];

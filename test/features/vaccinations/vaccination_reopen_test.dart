@@ -58,16 +58,38 @@ void main() {
     }
 
     final second = AppDatabase(NativeDatabase(file));
-    addTearDown(second.close);
-    final history = await repository(second).watchHistory(1).first;
-    final link = history.completions.single;
-    expect((link.sourceId, link.actualId), (sourceId, actualId));
-    final source = history.history.singleWhere((entry) => entry.id == sourceId);
-    final actual = history.history.singleWhere((entry) => entry.id == actualId);
-    expect(source.nextDueOn, '2024-12-31');
-    expect(source.notes, 'Lote A');
-    expect(actual.appliedOn, '2025-01-02');
-    expect(actual.notes, 'Refuerzo');
-    expect(history.upcoming, isEmpty);
+    try {
+      final reader = repository(second);
+      final history = await reader.watchHistory(1).first;
+      final link = history.completions.single;
+      expect((link.sourceId, link.actualId), (sourceId, actualId));
+      final source = history.history.singleWhere(
+        (entry) => entry.id == sourceId,
+      );
+      final actual = history.history.singleWhere(
+        (entry) => entry.id == actualId,
+      );
+      expect(source.nextDueOn, '2024-12-31');
+      expect(source.notes, 'Lote A');
+      expect(actual.appliedOn, '2025-01-02');
+      expect(actual.notes, 'Refuerzo');
+      expect(history.upcoming, isEmpty);
+
+      final question =
+          await reader.delete(1, actual) as VaccinationDeleteQuestion;
+      expect(
+        await reader.delete(1, actual, question.confirm()),
+        isA<VaccinationDeleted>(),
+      );
+    } finally {
+      await second.close();
+    }
+
+    final third = AppDatabase(NativeDatabase(file));
+    addTearDown(third.close);
+    final restored = await repository(third).watchHistory(1).first;
+    expect(restored.history.single.id, sourceId);
+    expect(restored.completions, isEmpty);
+    expect(restored.upcoming.single.nextDueOn, '2024-12-31');
   });
 }

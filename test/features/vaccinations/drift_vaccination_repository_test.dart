@@ -526,6 +526,126 @@ void main() {
     },
   );
 
+  for (final (id, remaining, upcoming, links) in [
+    (1, [3, 2], <int>[], [(2, 3)]),
+    (2, [3, 1], [1], <(int, int)>[]),
+    (3, [2, 1], [2], [(1, 2)]),
+  ]) {
+    test(
+      'deletes only chain entry $id and restores the right forecast',
+      () async {
+        await seedChain();
+        final original = await entry(id);
+        final before = await rows('vaccination_completions');
+        final question =
+            await repository.delete(1, original) as VaccinationDeleteQuestion;
+        expect(question.original.id, id);
+        expect(await rows('vaccination_completions'), before);
+        expect(
+          await repository.delete(1, original, question.confirm()),
+          isA<VaccinationDeleted>(),
+        );
+        final snapshot = await repository.watchHistory(1).first;
+        expect(ids(snapshot.history), remaining);
+        expect(ids(snapshot.upcoming), upcoming);
+        expect(
+          snapshot.completions.map((link) => (link.sourceId, link.actualId)),
+          links,
+        );
+      },
+    );
+  }
+
+  test(
+    'asks before deleting the last entry and emits a genuinely empty history',
+    () async {
+      await db.customStatement("""
+      INSERT INTO vaccinations (id, pet_id, name, applied_on)
+      VALUES (1, 1, 'Triple', '2024-01-01'), (2, 2, 'Triple', '2024-01-01')
+      """);
+      final original = await entry(1);
+      expect(await repository.delete(2, original), isA<VaccinationMissing>());
+      final question =
+          await repository.delete(1, original) as VaccinationDeleteQuestion;
+      expect(question.effects, isEmpty);
+      expect(
+        await repository.delete(1, original, question.confirm()),
+        isA<VaccinationDeleted>(),
+      );
+      final snapshot = await repository.watchHistory(1).first;
+      expect(snapshot.history, isEmpty);
+      expect(snapshot.unreadableCount, 0);
+      expect((await rows('vaccinations')).single['pet_id'], 2);
+    },
+  );
+
+  test('can delete the readable entry in a partial history', () async {
+    await db.customStatement("""
+      INSERT INTO vaccinations (id, pet_id, name, applied_on)
+      VALUES (1, 1, 'Triple', '2024-02-29'), (2, 1, 'Rabia', '2024-02-30')
+      """);
+    final original = await entry(1);
+    final before = await rows('vaccinations');
+    final question =
+        await repository.delete(1, original) as VaccinationDeleteQuestion;
+    expect(question.unreadableCount, 1);
+    expect(
+      await repository.delete(1, original, question.confirm()),
+      isA<VaccinationDeleted>(),
+    );
+    expect(await rows('vaccinations'), [before.last]);
+    final history = await repository.watchHistory(1).first;
+    expect(history.history, isEmpty);
+    expect(history.unreadableCount, 1);
+  });
+
+  test('changed effects renew the question and an aborted deletion needs fresh consent', () async {
+    await seedChain();
+    final original = await entry(2);
+    final old =
+        await repository.delete(1, original) as VaccinationDeleteQuestion;
+    await db.customStatement(
+      "UPDATE vaccinations SET notes = 'new context' WHERE id = 3",
+    );
+    final question = await repository.delete(
+      1,
+      original,
+      old.confirm(),
+    ) as VaccinationDeleteQuestion;
+    expect(
+      question.effects
+          .singleWhere((effect) => effect.actual.id == 3)
+          .actual
+          .notes,
+      'new context',
+    );
+    final entries = await rows('vaccinations');
+    final links = await rows('vaccination_completions');
+    await db.customStatement("""
+      CREATE TRIGGER abort_vaccination_delete BEFORE DELETE ON vaccinations
+      WHEN OLD.id = 2
+      BEGIN SELECT RAISE(ABORT, 'reject deletion'); END
+      """);
+    final consent = question.confirm();
+    expect(
+      await repository.delete(1, original, consent),
+      isA<VaccinationStorageFailure>(),
+    );
+    expect(await rows('vaccinations'), entries);
+    expect(await rows('vaccination_completions'), links);
+    await db.customStatement('DROP TRIGGER abort_vaccination_delete');
+    final retry = await repository.delete(
+      1,
+      original,
+      consent,
+    ) as VaccinationDeleteQuestion;
+    expect(
+      await repository.delete(1, original, retry.confirm()),
+      isA<VaccinationDeleted>(),
+    );
+    expect(await entry(3), isA<Vaccination>());
+  });
+
   test('delivers a real query failure as a stream error', () async {
     await db.customStatement('DROP TABLE vaccination_completions');
     await expectLater(
