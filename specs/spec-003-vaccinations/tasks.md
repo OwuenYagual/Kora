@@ -38,7 +38,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 2. Dominio, repositorio y estado
 
-- [ ] **T03 — Validar el borrador y las fechas civiles** · 40 min · [RF-03] [RF-04] [RF-05] [RF-14] [RNF-01]
+- [x] **T03 — Validar el borrador y las fechas civiles** · 40 min · [RF-03] [RF-04] [RF-05] [RF-14] [RNF-01]
 
   **Depende de.** T02.
 
