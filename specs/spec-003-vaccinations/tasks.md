@@ -134,7 +134,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Una escritura bloquea envíos y salida hasta obtener resultado. Los errores conservan valores y solo el éxito permite navegar. Ejecutar `dart run build_runner build --delete-conflicting-outputs`, `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): coordinate vaccination form decisions and writes [SPEC-003]`.
 
-- [ ] **T11 — Controlar la confirmación de eliminación** · 25 min · [RF-10] [RF-11] [RF-13] [RF-16] [RNF-02]
+- [x] **T11 — Controlar la confirmación de eliminación** · 25 min · [RF-10] [RF-11] [RF-13] [RF-16] [RNF-02]
 
   **Depende de.** T09.
 
