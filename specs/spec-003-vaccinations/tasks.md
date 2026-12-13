@@ -74,7 +74,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Se diferencian vacío, parcial, ninguna fila legible y fallo total. Los extremos inciertos se preservan y no generan previsiones falsas. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): observe vaccination history and isolate unreadable records [SPEC-003]`.
 
-- [ ] **T06 — Guardar aplicaciones y cumplimientos juntos** · 55 min · [RF-04] [RF-05] [RF-06] [RF-12] [RF-13] [RF-15] [RF-16] [RNF-01] [RNF-05]
+- [x] **T06 — Guardar aplicaciones y cumplimientos juntos** · 55 min · [RF-04] [RF-05] [RF-06] [RF-12] [RF-13] [RF-15] [RF-16] [RNF-01] [RNF-05]
 
   **Depende de.** T05.
 

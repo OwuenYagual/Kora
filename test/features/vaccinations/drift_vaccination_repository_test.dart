@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/core/storage/app_database.dart' show AppDatabase;
 import 'package:kora/features/vaccinations/data/drift_vaccination_repository.dart';
 import 'package:kora/features/vaccinations/domain/vaccination.dart';
+import 'package:kora/features/vaccinations/domain/vaccination_draft.dart';
 import 'package:kora/features/vaccinations/domain/vaccination_repository.dart';
 
 void main() {
@@ -18,6 +19,7 @@ void main() {
     repository = DriftVaccinationRepository(
       () async => db,
       countGraphemes: (text) => text.characters.length,
+      localToday: () => DateTime(2024, 10, 1),
     );
     await db.customStatement("""
       INSERT INTO pets (id, name, species, birth_date)
@@ -195,6 +197,163 @@ void main() {
     );
     expect(await events.moveNext(), isTrue);
     expect(ids(events.current.upcoming), [1]);
+  });
+
+  const draft = VaccinationDraft(name: ' Triple ', appliedOn: '2024-05-01');
+
+  Future<void> seedCreateChoices() => db.customStatement("""
+    INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on) VALUES
+      (1, 1, 'Triple', '2024-02-01', '2024-06-01'),
+      (2, 1, 'Triple', '2024-03-01', '2024-04-01'),
+      (3, 1, 'TRIPLE', '2024-05-01', NULL),
+      (4, 2, 'Triple', '2024-03-01', '2024-04-01')
+    """);
+
+  test(
+    'uses the current birth date and blocks missing or unreadable histories',
+    () async {
+      await db.customStatement(
+        "UPDATE pets SET birth_date = '2024-05-02' WHERE id = 1",
+      );
+      final result = await repository.create(1, draft);
+      expect(
+        (result as VaccinationInvalid).errors.appliedOn,
+        VaccinationFieldError.beforeBirth,
+      );
+      expect(await repository.create(99, draft), isA<VaccinationMissing>());
+      expect(await rows('vaccinations'), isEmpty);
+
+      await db.customStatement("""
+      UPDATE pets SET birth_date = NULL WHERE id = 1;
+      INSERT INTO vaccinations (pet_id, name, applied_on)
+      VALUES (1, 'Triple', '2024-02-30')
+      """);
+      expect(await repository.create(1, draft), isA<VaccinationReadBlocked>());
+      await db.customStatement('DROP TABLE vaccination_completions');
+      expect(await repository.create(2, draft), isA<VaccinationReadBlocked>());
+      expect((await rows('vaccinations')).length, 1);
+    },
+  );
+
+  test(
+    'asks about duplicates first and explicitly supports skipping a forecast',
+    () async {
+      await seedCreateChoices();
+      final duplicate =
+          await repository.create(1, draft) as VaccinationDuplicateQuestion;
+      expect(ids(duplicate.entries), [3]);
+      final forecast = await repository.create(
+        1,
+        draft,
+        duplicate.approve(),
+      ) as VaccinationForecastQuestion;
+      expect(ids(forecast.entries), [2, 1]);
+      expect((await rows('vaccinations')).length, 4);
+      expect(await rows('vaccination_completions'), isEmpty);
+      final saved = await repository.create(
+        1,
+        draft,
+        forecast.skip(),
+      ) as VaccinationSaved;
+      expect(saved.id, 5);
+      expect(await rows('vaccination_completions'), isEmpty);
+    },
+  );
+
+  test(
+    'revalidates duplicate and forecast contents before applying decisions',
+    () async {
+      await seedCreateChoices();
+      final duplicate =
+          await repository.create(1, draft) as VaccinationDuplicateQuestion;
+      final original = await repository.create(
+        1,
+        draft,
+        duplicate.approve(),
+      ) as VaccinationForecastQuestion;
+      await db.customStatement(
+        "UPDATE vaccinations SET next_due_on = '2024-06-02' WHERE id = 1",
+      );
+      final refreshed = await repository.create(
+        1,
+        draft,
+        original.choose(1),
+      ) as VaccinationForecastQuestion;
+      expect(refreshed.entries.last.nextDueOn, '2024-06-02');
+      await db.customStatement(
+        "UPDATE vaccinations SET notes = 'revised' WHERE id = 3",
+      );
+      final reconfirm = await repository.create(
+        1,
+        draft,
+        refreshed.choose(2),
+      ) as VaccinationDuplicateQuestion;
+      expect(reconfirm.entries.single.notes, 'revised');
+      final finalQuestion = await repository.create(
+        1,
+        draft,
+        reconfirm.approve(),
+      ) as VaccinationForecastQuestion;
+      final saved = await repository.create(
+        1,
+        draft,
+        finalQuestion.choose(2),
+      ) as VaccinationSaved;
+      expect(await rows('vaccination_completions'), [
+        {'pet_id': 1, 'source_id': 2, 'actual_id': saved.id},
+      ]);
+    },
+  );
+
+  test(
+    'allows partial histories and limits both questions to readable entries',
+    () async {
+      await db.customStatement("""
+      INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on) VALUES
+        (1, 1, 'Triple', '2024-02-29', '2024-03-01'),
+        (2, 1, 'Triple', '2024-02-30', '2024-03-01'),
+        (3, 1, 'Triple', '2024-05-01', '2024-05-32')
+      """);
+      final question =
+          await repository.create(1, draft) as VaccinationForecastQuestion;
+      expect(question.unreadableCount, 2);
+      expect(ids(question.entries), [1]);
+      expect(
+        await repository.create(1, draft, question.choose(1)),
+        isA<VaccinationSaved>(),
+      );
+      expect((await rows('vaccinations')).length, 4);
+    },
+  );
+
+  test('a trigger abort rolls back the application and link, then a retry saves once', () async {
+    await seedCreateChoices();
+    final duplicate =
+        await repository.create(1, draft) as VaccinationDuplicateQuestion;
+    final question = await repository.create(
+      1,
+      draft,
+      duplicate.approve(),
+    ) as VaccinationForecastQuestion;
+    final decision = question.choose(1);
+    final original = await rows('vaccinations');
+    await db.customStatement("""
+      CREATE TRIGGER abort_completion BEFORE INSERT ON vaccination_completions
+      BEGIN SELECT RAISE(ABORT, 'reject completion'); END
+      """);
+    expect(
+      await repository.create(1, draft, decision),
+      isA<VaccinationStorageFailure>(),
+    );
+    expect(await rows('vaccinations'), original);
+    expect(await rows('vaccination_completions'), isEmpty);
+    await db.customStatement('DROP TRIGGER abort_completion');
+    final saved =
+        await repository.create(1, draft, decision) as VaccinationSaved;
+    expect((await rows('vaccinations')).length, original.length + 1);
+    expect(await rows('vaccination_completions'), [
+      {'pet_id': 1, 'source_id': 1, 'actual_id': saved.id},
+    ]);
   });
 
   test('delivers a real query failure as a stream error', () async {
