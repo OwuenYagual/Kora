@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/design_tokens.dart';
+import '../../pets/domain/pet_profile.dart';
+import '../../pets/domain/pet_repository.dart';
 import '../domain/vaccination.dart';
 import '../domain/vaccination_repository.dart';
 
@@ -108,13 +110,7 @@ Future<bool?> showVaccinationUnlink(
     builder: (context) => _DecisionDialog(
       title: messages.vaccinationUnlink,
       children: [
-        for (final effect in question.effects) ...[
-          Text(_entryLabel(context, effect.source, null)),
-          if (effect.restoredDueOn case final date?)
-            Text(messages.vaccinationRestoreDue(_formatDate(context, date))),
-          if (effect.remainingActualOn case final date?)
-            Text(messages.vaccinationKeepActual(_formatDate(context, date))),
-        ],
+        ..._linkEffects(context, question.effects),
         _secondary(context, messages.vaccinationCancel, false),
         _primary(
           messages.vaccinationConfirmChange,
@@ -125,27 +121,97 @@ Future<bool?> showVaccinationUnlink(
   );
 }
 
+Future<bool?> showVaccinationDelete(
+  BuildContext context,
+  PetListEntry identity,
+  VaccinationDeleteQuestion question,
+) {
+  final messages = AppLocalizations.of(context);
+  final pet = identity.summary;
+  final species = switch (pet.species) {
+    PetSpecies.dog => messages.petSpeciesDog,
+    PetSpecies.cat => messages.petSpeciesCat,
+    PetSpecies.other => pet.otherSpecies!,
+  };
+  final petOrdinal = identity.ordinal;
+  final petLabel = messages.petRowLabel(
+    pet.name,
+    petOrdinal == null
+        ? species
+        : messages.petSpeciesOrdinal(species, petOrdinal, identity.groupSize),
+  );
+  final entry = question.original;
+
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => _DecisionDialog(
+      title: messages.vaccinationDeleteTitle(
+        _vaccinationName(messages, entry, question.ordinal),
+        formatVaccinationDate(context, entry.appliedOn),
+        petLabel,
+      ),
+      children: [
+        ..._linkEffects(context, question.effects),
+        if (question.unreadableCount > 0)
+          Text(messages.vaccinationPartial(question.unreadableCount)),
+        _secondary(context, messages.vaccinationCancel, false),
+        _primary(
+          messages.vaccinationDelete,
+          () => Navigator.pop(context, true),
+          destructiveColors: Theme.of(context).colorScheme,
+        ),
+      ],
+    ),
+  );
+}
+
+Iterable<Widget> _linkEffects(
+  BuildContext context,
+  Iterable<VaccinationLinkEffect> effects,
+) sync* {
+  final messages = AppLocalizations.of(context);
+  for (final effect in effects) {
+    yield Text(_entryLabel(context, effect.source, null));
+    if (effect.restoredDueOn case final date?) {
+      yield Text(
+        messages.vaccinationRestoreDue(formatVaccinationDate(context, date)),
+      );
+    }
+    if (effect.remainingActualOn case final date?) {
+      yield Text(
+        messages.vaccinationKeepActual(formatVaccinationDate(context, date)),
+      );
+    }
+  }
+}
+
 String _entryLabel(
   BuildContext context,
   Vaccination entry,
   VaccinationOrdinal? ordinal,
 ) {
   final messages = AppLocalizations.of(context);
-  final name = ordinal == null
-      ? entry.name
-      : messages.vaccinationOrdinal(
-          entry.name,
-          ordinal.position,
-          ordinal.total,
-        );
-  final applied = _formatDate(context, entry.appliedOn);
+  final name = _vaccinationName(messages, entry, ordinal);
+  final applied = formatVaccinationDate(context, entry.appliedOn);
   final due = entry.nextDueOn;
   return due == null
       ? '$name. ${messages.vaccinationApplied(applied)}'
-      : messages.vaccinationCandidate(name, applied, _formatDate(context, due));
+      : messages.vaccinationCandidate(
+          name,
+          applied,
+          formatVaccinationDate(context, due),
+        );
 }
 
-String _formatDate(BuildContext context, String date) =>
+String _vaccinationName(
+  AppLocalizations messages,
+  Vaccination entry,
+  VaccinationOrdinal? ordinal,
+) => ordinal == null
+    ? entry.name
+    : messages.vaccinationOrdinal(entry.name, ordinal.position, ordinal.total);
+
+String formatVaccinationDate(BuildContext context, String date) =>
     MaterialLocalizations.of(context)
         .formatCompactDate(DateTime.parse('${date}T00:00:00Z'));
 
@@ -158,10 +224,16 @@ Widget _secondary<T>(BuildContext context, String label, T? result) =>
       child: Text(label, textAlign: TextAlign.center),
     );
 
-Widget _primary(String label, VoidCallback? onPressed) => FilledButton(
+Widget _primary(
+  String label,
+  VoidCallback? onPressed, {
+  ColorScheme? destructiveColors,
+}) => FilledButton(
   onPressed: onPressed,
   style: FilledButton.styleFrom(
     minimumSize: const Size.square(DesignTokens.minimumTapTarget),
+    backgroundColor: destructiveColors?.error,
+    foregroundColor: destructiveColors?.onError,
   ),
   child: Text(label, textAlign: TextAlign.center),
 );

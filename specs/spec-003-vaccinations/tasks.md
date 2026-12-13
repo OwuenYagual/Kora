@@ -172,7 +172,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** El formulario conserva sus datos ante cancelaciones y fallos, comunica los errores por campo y produce un solo retorno al guardar. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): build vaccination forms and confirmation dialogs [SPEC-003]`.
 
-- [ ] **T14 — Mostrar el detalle y confirmar la eliminación** · 40 min · [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-13] [RF-16] [RF-18] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T14 — Mostrar el detalle y confirmar la eliminación** · 40 min · [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-13] [RF-16] [RF-18] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T11 y T13.
 
