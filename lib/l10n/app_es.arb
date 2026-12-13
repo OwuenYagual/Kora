@@ -14,7 +14,75 @@
   "openSettings": "Abrir Ajustes",
   "homeLoading": "Consultando las mascotas",
   "homeEmpty": "Aún no tienes mascotas registradas",
-  "homeQueryFailed": "No se pudo consultar si hay mascotas registradas",
+  "homeQueryFailed": "No se pudo consultar la lista de mascotas",
+  "homeUnreadable": "{count, plural, =1{No se pudo abrir 1 ficha} other{No se pudieron abrir {count} fichas}}",
+  "@homeUnreadable": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "petSpeciesDog": "Perro",
+  "petSpeciesCat": "Gato",
+  "petSpeciesOrdinal": "{species}, {position} de {total}",
+  "@petSpeciesOrdinal": {
+    "placeholders": {
+      "species": { "type": "String" },
+      "position": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "petRowLabel": "{name}, {description}",
+  "@petRowLabel": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "description": { "type": "String" }
+    }
+  },
+  "petBack": "Volver",
+  "petDetail": "Ficha de mascota",
+  "petDetailLoading": "Consultando la ficha",
+  "petDetailFailed": "No se pudo abrir la ficha",
+  "petDetailMissing": "No se encontró la ficha",
+  "petRegister": "Registrar mascota",
+  "petEdit": "Editar mascota",
+  "petName": "Nombre",
+  "petSpecies": "Especie",
+  "petChooseSpecies": "Elige la especie",
+  "petSpeciesOther": "Otra",
+  "petOtherSpecies": "Escribe la especie",
+  "petBreed": "Raza",
+  "petSex": "Sexo",
+  "petSexMale": "Macho",
+  "petSexFemale": "Hembra",
+  "petUnknown": "Sin especificar",
+  "petBirthDate": "Fecha de nacimiento",
+  "petBirthDateInput": "Fecha de nacimiento (AAAA-MM-DD)",
+  "petRequiredField": "{label} (campo obligatorio)",
+  "@petRequiredField": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "petRequiredError": "Completa este campo",
+  "petLengthError": "Usa hasta 80 caracteres",
+  "petInvalidDate": "Introduce una fecha válida",
+  "petFutureDate": "La fecha no puede ser posterior a hoy",
+  "petPhoto": "Foto de la mascota",
+  "petAddPhoto": "Añadir foto",
+  "petCapturePhoto": "Tomar foto",
+  "petPickPhoto": "Elegir del dispositivo",
+  "petReplacePhoto": "Cambiar foto",
+  "petRemovePhoto": "Quitar foto",
+  "petPhotoDenied": "No se concedió permiso para abrir la cámara o la foto",
+  "petPhotoUnavailable": "La cámara o el selector de fotos no está disponible",
+  "petPhotoUnreadable": "No se pudo abrir la foto",
+  "petSave": "Guardar",
+  "petSaving": "Guardando…",
+  "petSaveFailed": "No se guardó la ficha",
+  "petDiscardTitle": "¿Descartar cambios?",
+  "petDiscardMessage": "Se perderán los cambios de esta ficha, incluida la foto.",
+  "petKeepEditing": "Seguir editando",
+  "petDiscard": "Descartar cambios",
   "appearance": "Apariencia",
   "themeSystem": "Sistema",
   "themeLight": "Claro",

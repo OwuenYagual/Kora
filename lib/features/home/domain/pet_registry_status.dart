@@ -1,1 +1,0 @@
-enum PetRegistryStatus { confirmedEmpty, queryFailed }

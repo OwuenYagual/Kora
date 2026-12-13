@@ -10,7 +10,7 @@ import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
 import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/widgets/section_layout.dart';
@@ -48,9 +48,9 @@ void main() {
       final probeTable = database.storageProbe;
       final probe = await database.select(probeTable).getSingle();
       await database.delete(probeTable).go();
-      final registry = database.initialRegistryState;
-      final initialRegistry = await database.select(registry).getSingle();
-      await database.delete(registry).go();
+      await database.customStatement(
+        'ALTER TABLE pets RENAME TO unavailable_pets',
+      );
       await database
           .into(database.appearancePreference)
           .insert(
@@ -73,11 +73,15 @@ void main() {
                 return database;
               }, releaseDatabase: () async {}),
             ),
-            homeRepositoryProvider.overrideWithValue(
-              DriftHomeRepository(() async {
-                await homeQuery.future;
-                return database;
-              }),
+            petRepositoryProvider.overrideWithValue(
+              DriftPetRepository(
+                () async {
+                  await homeQuery.future;
+                  return database;
+                },
+                countGraphemes: (text) => text.characters.length,
+                localToday: DateTime.now,
+              ),
             ),
             appearanceRepositoryProvider.overrideWithValue(
               DriftAppearanceRepository(() async {
@@ -138,7 +142,7 @@ void main() {
       await tester.pumpAndSettle();
       await _expectMessage(
         tester,
-        'No se pudo consultar si hay mascotas registradas',
+        'No se pudo consultar la lista de mascotas',
         brightness,
       );
       expect(find.text(empty), findsNothing);
@@ -146,10 +150,51 @@ void main() {
       await _tap(tester, _tab('Ajustes'));
       _expectTabs(tester, 'Ajustes');
       await _tap(tester, _tab('Inicio'));
-      await database.into(registry).insert(initialRegistry);
+      await database.customStatement(
+        'ALTER TABLE unavailable_pets RENAME TO pets',
+      );
       await _tapButton(tester, 'Reintentar');
+      await tester.pumpAndSettle();
       await _expectMessage(tester, empty, brightness);
-      await _tapButton(tester, 'Abrir Ajustes');
+      try {
+        await _tapButton(tester, 'Registrar mascota');
+        await tester.pumpAndSettle();
+        expect(_tab('Inicio'), findsNothing);
+        final name = find.byType(EditableText).first;
+        await tester.ensureVisible(name);
+        await tester.tap(name);
+        await tester.pumpAndSettle();
+        final nameFocus = tester.widget<EditableText>(name).focusNode;
+        expect(nameFocus.hasFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(nameFocus.hasFocus, isFalse);
+        expect(
+          find.ancestor(
+            of: find.byElementPredicate(
+              (element) =>
+                  element == FocusManager.instance.primaryFocus?.context,
+            ),
+            matching: find.byKey(const ValueKey('pet-species')),
+          ),
+          findsOneWidget,
+        );
+        await _tapButton(tester, 'Guardar');
+        await tester.pumpAndSettle();
+        expect(find.text('Completa este campo'), findsNWidgets(2));
+        expect(
+          find.bySemanticsLabel(RegExp('Completa este campo')),
+          findsAtLeastNWidgets(2),
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      } catch (_) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(Duration.zero);
+        rethrow;
+      }
+      _expectTabs(tester, 'Inicio');
+      await _tap(tester, _tab('Ajustes'));
       _expectTabs(tester, 'Ajustes');
       const warning =
           'No se pudo recuperar tu elección. Kora está usando la apariencia del dispositivo';
@@ -185,6 +230,8 @@ void main() {
       );
       expect(find.text(warning), findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     });
   }
 }

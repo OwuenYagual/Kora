@@ -9,7 +9,7 @@ import 'package:kora/app/navigation_shell.dart';
 import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
-import 'package:kora/features/home/data/drift_home_repository.dart';
+import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
 import 'package:kora/features/startup/presentation/startup_gate.dart';
 import 'package:kora/l10n/app_localizations.dart';
@@ -134,6 +134,8 @@ void main() {
         tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
         ThemeMode.dark,
       );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
     },
   );
 
@@ -172,8 +174,12 @@ Widget _withStorage(
     storageAccessProvider.overrideWithValue(storage),
     appearanceRepositoryProvider.overrideWithValue(const _DarkAppearance()),
     if (database != null)
-      homeRepositoryProvider.overrideWithValue(
-        DriftHomeRepository(() async => database),
+      petRepositoryProvider.overrideWithValue(
+        DriftPetRepository(
+          () async => database,
+          countGraphemes: (text) => text.characters.length,
+          localToday: DateTime.now,
+        ),
       ),
   ],
   child: child,

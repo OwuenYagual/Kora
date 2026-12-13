@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/appearance/presentation/settings_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/pets/presentation/pet_detail_screen.dart';
+import '../features/pets/presentation/pet_form_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/design_tokens.dart';
 import '../shared/widgets/section_layout.dart';
@@ -37,6 +39,26 @@ class NavigationShell extends ConsumerWidget {
     final isHome = section == AppSection.home;
     void openSettings() => navigation.select(AppSection.settings);
 
+    void openPet(int id) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: '/pets/$id', arguments: id),
+          builder: (context) => PetDetailScreen(
+            petId: id,
+            onEdit: (profile) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: RouteSettings(
+                  name: '/pets/$id/edit',
+                  arguments: profile,
+                ),
+                builder: (_) => PetFormScreen(initial: profile),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return PopScope<void>(
       canPop: isHome,
       onPopInvokedWithResult: (didPop, _) {
@@ -47,7 +69,15 @@ class NavigationShell extends ConsumerWidget {
           key: ValueKey(section),
           title: isHome ? messages.home : messages.settings,
           child: isHome
-              ? HomeScreen(onOpenSettings: openSettings)
+              ? HomeScreen(
+                  onRegister: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      settings: const RouteSettings(name: '/pets/new'),
+                      builder: (_) => const PetFormScreen(),
+                    ),
+                  ),
+                  onOpenPet: openPet,
+                )
               : const SettingsScreen(),
         ),
         bottomNavigationBar: Material(

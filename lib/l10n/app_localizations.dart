@@ -160,8 +160,278 @@ abstract class AppLocalizations {
   /// No description provided for @homeQueryFailed.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo consultar si hay mascotas registradas'**
+  /// **'No se pudo consultar la lista de mascotas'**
   String get homeQueryFailed;
+
+  /// No description provided for @homeUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{No se pudo abrir 1 ficha} other{No se pudieron abrir {count} fichas}}'**
+  String homeUnreadable(int count);
+
+  /// No description provided for @petSpeciesDog.
+  ///
+  /// In es, this message translates to:
+  /// **'Perro'**
+  String get petSpeciesDog;
+
+  /// No description provided for @petSpeciesCat.
+  ///
+  /// In es, this message translates to:
+  /// **'Gato'**
+  String get petSpeciesCat;
+
+  /// No description provided for @petSpeciesOrdinal.
+  ///
+  /// In es, this message translates to:
+  /// **'{species}, {position} de {total}'**
+  String petSpeciesOrdinal(String species, int position, int total);
+
+  /// No description provided for @petRowLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, {description}'**
+  String petRowLabel(String name, String description);
+
+  /// No description provided for @petBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get petBack;
+
+  /// No description provided for @petDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha de mascota'**
+  String get petDetail;
+
+  /// No description provided for @petDetailLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Consultando la ficha'**
+  String get petDetailLoading;
+
+  /// No description provided for @petDetailFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la ficha'**
+  String get petDetailFailed;
+
+  /// No description provided for @petDetailMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la ficha'**
+  String get petDetailMissing;
+
+  /// No description provided for @petRegister.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar mascota'**
+  String get petRegister;
+
+  /// No description provided for @petEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mascota'**
+  String get petEdit;
+
+  /// No description provided for @petName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get petName;
+
+  /// No description provided for @petSpecies.
+  ///
+  /// In es, this message translates to:
+  /// **'Especie'**
+  String get petSpecies;
+
+  /// No description provided for @petChooseSpecies.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la especie'**
+  String get petChooseSpecies;
+
+  /// No description provided for @petSpeciesOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get petSpeciesOther;
+
+  /// No description provided for @petOtherSpecies.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la especie'**
+  String get petOtherSpecies;
+
+  /// No description provided for @petBreed.
+  ///
+  /// In es, this message translates to:
+  /// **'Raza'**
+  String get petBreed;
+
+  /// No description provided for @petSex.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get petSex;
+
+  /// No description provided for @petSexMale.
+  ///
+  /// In es, this message translates to:
+  /// **'Macho'**
+  String get petSexMale;
+
+  /// No description provided for @petSexFemale.
+  ///
+  /// In es, this message translates to:
+  /// **'Hembra'**
+  String get petSexFemale;
+
+  /// No description provided for @petUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin especificar'**
+  String get petUnknown;
+
+  /// No description provided for @petBirthDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de nacimiento'**
+  String get petBirthDate;
+
+  /// No description provided for @petBirthDateInput.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de nacimiento (AAAA-MM-DD)'**
+  String get petBirthDateInput;
+
+  /// No description provided for @petRequiredField.
+  ///
+  /// In es, this message translates to:
+  /// **'{label} (campo obligatorio)'**
+  String petRequiredField(String label);
+
+  /// No description provided for @petRequiredError.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa este campo'**
+  String get petRequiredError;
+
+  /// No description provided for @petLengthError.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa hasta 80 caracteres'**
+  String get petLengthError;
+
+  /// No description provided for @petInvalidDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce una fecha válida'**
+  String get petInvalidDate;
+
+  /// No description provided for @petFutureDate.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha no puede ser posterior a hoy'**
+  String get petFutureDate;
+
+  /// No description provided for @petPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de la mascota'**
+  String get petPhoto;
+
+  /// No description provided for @petAddPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto'**
+  String get petAddPhoto;
+
+  /// No description provided for @petCapturePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get petCapturePhoto;
+
+  /// No description provided for @petPickPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir del dispositivo'**
+  String get petPickPhoto;
+
+  /// No description provided for @petReplacePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get petReplacePhoto;
+
+  /// No description provided for @petRemovePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get petRemovePhoto;
+
+  /// No description provided for @petPhotoDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'No se concedió permiso para abrir la cámara o la foto'**
+  String get petPhotoDenied;
+
+  /// No description provided for @petPhotoUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'La cámara o el selector de fotos no está disponible'**
+  String get petPhotoUnavailable;
+
+  /// No description provided for @petPhotoUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la foto'**
+  String get petPhotoUnreadable;
+
+  /// No description provided for @petSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get petSave;
+
+  /// No description provided for @petSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get petSaving;
+
+  /// No description provided for @petSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se guardó la ficha'**
+  String get petSaveFailed;
+
+  /// No description provided for @petDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar cambios?'**
+  String get petDiscardTitle;
+
+  /// No description provided for @petDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se perderán los cambios de esta ficha, incluida la foto.'**
+  String get petDiscardMessage;
+
+  /// No description provided for @petKeepEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir editando'**
+  String get petKeepEditing;
+
+  /// No description provided for @petDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar cambios'**
+  String get petDiscard;
 
   /// No description provided for @appearance.
   ///
