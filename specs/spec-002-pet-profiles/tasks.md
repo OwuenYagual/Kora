@@ -150,7 +150,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 4. Aceptación
 
-- [ ] **T11 — Verificar el recorrido completo con SQLite real** · 40 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T11 — Verificar el recorrido completo con SQLite real** · 40 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T10.
 

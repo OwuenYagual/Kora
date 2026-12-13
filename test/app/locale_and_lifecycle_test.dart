@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:drift/native.dart';
@@ -19,6 +21,165 @@ import 'package:kora/shared/theme/kora_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets(
+    'profiles, photo and appearance survive a fresh SQLite connection',
+    (tester) async {
+      final platform = tester.platformDispatcher;
+      platform.localesTestValue = const [Locale('en', 'US')];
+      platform.platformBrightnessTestValue = Brightness.light;
+      addTearDown(platform.clearLocalesTestValue);
+      addTearDown(platform.clearPlatformBrightnessTestValue);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      addTearDown(tester.view.reset);
+      final directory = Directory.systemTemp.createTempSync('kora-pets-');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final file = File('${directory.path}/profiles.sqlite');
+      const channel = MethodChannel('kora/pet_photo');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final jpeg = base64Decode(_jpeg);
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'pick');
+        return {'photoJpeg': jpeg, 'thumbnailJpeg': jpeg};
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      Future<void> tap(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> back() async {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> checkProfiles() async {
+        expect(find.text('Luna'), findsNWidgets(2));
+        expect(find.byType(Image), findsOneWidget);
+        for (final index in [1, 2]) {
+          final label = 'Luna, Conejo, $index de 2';
+          final row = find.bySemanticsLabel(label);
+          await tester.ensureVisible(row);
+          await tester.pump();
+          expect(
+            tester.getSemantics(row),
+            isSemantics(label: label, isButton: true, hasTapAction: true),
+          );
+          await tester.tap(row);
+          await tester.pumpAndSettle();
+          expect(find.text('Luna'), findsOneWidget);
+          expect(find.text('Conejo'), findsOneWidget);
+          expect(
+            find.text('Belier'),
+            index == 1 ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.byType(Image),
+            index == 1 ? findsOneWidget : findsNothing,
+          );
+          await back();
+        }
+      }
+
+      for (final reopening in [false, true]) {
+        final database = AppDatabase(NativeDatabase(file));
+        Future<AppDatabase> open() async => database;
+        try {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                storageAccessProvider.overrideWithValue(
+                  DriftStorageAccess(open, releaseDatabase: database.close),
+                ),
+                appearanceRepositoryProvider.overrideWithValue(
+                  DriftAppearanceRepository(open),
+                ),
+                petRepositoryProvider.overrideWithValue(
+                  DriftPetRepository(
+                    open,
+                    countGraphemes: (text) => text.characters.length,
+                    localToday: DateTime.now,
+                  ),
+                ),
+              ],
+              child: const KoraApp(),
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (!reopening) {
+            expect(
+              find.text('Aún no tienes mascotas registradas'),
+              findsOneWidget,
+            );
+            await tap('Ajustes');
+            await tap('Oscuro');
+            await back();
+            final fields = find.byType(EditableText);
+            for (final withPhoto in [true, false]) {
+              await tap('Registrar mascota');
+              await tester.enterText(fields.first, 'Luna');
+              await tester.pump();
+              final species = find.text('Elige la especie');
+              await tester.ensureVisible(species);
+              await tester.tapAt(tester.getCenter(species));
+              await tester.pumpAndSettle();
+              await tap('Otra');
+              await tap('Guardar');
+              expect(find.text('Completa este campo'), findsOneWidget);
+              await tester.enterText(fields.at(1), 'Conejo');
+              if (withPhoto) {
+                await tap('Añadir foto');
+                await tap('Elegir del dispositivo');
+                expect(find.byType(Image), findsOneWidget);
+              }
+              await tap('Guardar');
+            }
+            await tap('Conejo, 1 de 2');
+            await tap('Editar mascota');
+            await tap('Quitar foto');
+            await back();
+            await tap('Descartar cambios');
+            expect(find.byType(Image), findsOneWidget);
+            await tap('Editar mascota');
+            await tester.enterText(fields.at(2), 'Belier');
+            await database.customStatement('PRAGMA query_only = ON');
+            await tap('Guardar');
+            const failure = 'No se guardó la ficha';
+            expect(
+              tester.getSemantics(find.bySemanticsLabel(failure)),
+              isSemantics(label: failure, isLiveRegion: true),
+            );
+            expect(find.text('Belier'), findsOneWidget);
+            await database.customStatement('PRAGMA query_only = OFF');
+            await tap('Reintentar');
+            expect(find.text('Belier'), findsOneWidget);
+            await back();
+          }
+          expect(
+            Theme.of(tester.element(_tab('Inicio'))).brightness,
+            Brightness.dark,
+          );
+          await checkProfiles();
+          final saved = await database
+              .customSelect(
+                'SELECT photo_jpeg, thumbnail_jpeg FROM pets WHERE photo_jpeg IS NOT NULL',
+              )
+              .getSingle();
+          expect(saved.data['photo_jpeg'], orderedEquals(jpeg));
+          expect(saved.data['thumbnail_jpeg'], orderedEquals(jpeg));
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(Duration.zero);
+          await database.close();
+        }
+      }
+    },
+  );
+
   testWidgets('An English device gets Spanish messages and control labels', (
     tester,
   ) async {
@@ -201,6 +362,21 @@ void main() {
     );
   }
 }
+
+// A two-pixel square JPEG returned by the photo channel.
+const _jpeg =
+    '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsK'
+    'CwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQU'
+    'FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAACAAIDASIA'
+    'AhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQA'
+    'AAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3'
+    'ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWm'
+    'p6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEA'
+    'AwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSEx'
+    'BhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElK'
+    'U1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3'
+    'uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKK'
+    'KAP/2Q==';
 
 Finder _tab(String label) => find.byWidgetPredicate(
   (widget) =>

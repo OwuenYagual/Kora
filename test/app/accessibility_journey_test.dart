@@ -156,7 +156,44 @@ void main() {
       await _tapButton(tester, 'Reintentar');
       await tester.pumpAndSettle();
       await _expectMessage(tester, empty, brightness);
-      expect(find.bySemanticsLabel('Registrar mascota'), findsOneWidget);
+      try {
+        await _tapButton(tester, 'Registrar mascota');
+        await tester.pumpAndSettle();
+        expect(_tab('Inicio'), findsNothing);
+        final name = find.byType(EditableText).first;
+        await tester.ensureVisible(name);
+        await tester.tap(name);
+        await tester.pumpAndSettle();
+        final nameFocus = tester.widget<EditableText>(name).focusNode;
+        expect(nameFocus.hasFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(nameFocus.hasFocus, isFalse);
+        expect(
+          find.ancestor(
+            of: find.byElementPredicate(
+              (element) =>
+                  element == FocusManager.instance.primaryFocus?.context,
+            ),
+            matching: find.byKey(const ValueKey('pet-species')),
+          ),
+          findsOneWidget,
+        );
+        await _tapButton(tester, 'Guardar');
+        await tester.pumpAndSettle();
+        expect(find.text('Completa este campo'), findsNWidgets(2));
+        expect(
+          find.bySemanticsLabel(RegExp('Completa este campo')),
+          findsAtLeastNWidgets(2),
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      } catch (_) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(Duration.zero);
+        rethrow;
+      }
+      _expectTabs(tester, 'Inicio');
       await _tap(tester, _tab('Ajustes'));
       _expectTabs(tester, 'Ajustes');
       const warning =
