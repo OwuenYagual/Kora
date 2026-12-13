@@ -68,6 +68,8 @@ El registro y la edición de mascotas, vacunas, medicamentos, tratamientos, desp
 
 ## Criterios de finalización
 
+**Alcance de la validación.** Los criterios siguientes se verifican con pruebas en host y, para la compilación, ejecución y QA en dispositivo o emulador, exclusivamente en Android. La validación en iOS queda diferida a la estabilización previa a Release v1.0.
+
 1. Cada requisito de RF-01 a RF-11 cuenta con una comprobación de su resultado observable. Se verifican por separado el acceso confirmado, el fallo confirmado y el vencimiento de los 10 segundos.
 2. En una instalación nueva en modo avión se comprueba el recorrido completo desde el arranque hasta Inicio y, tras confirmar cero mascotas, desde «Abrir Ajustes» hasta la elección de apariencia.
 3. Se verifican las tres opciones de apariencia, los cambios del dispositivo en primer y segundo plano, el fallo de guardado y la recuperación de la elección después de cerrar y abrir Kora.

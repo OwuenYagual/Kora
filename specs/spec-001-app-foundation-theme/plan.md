@@ -4,7 +4,7 @@
 
 La decisión central es comprobar por separado el acceso general al almacenamiento, la lectura de la preferencia de apariencia y la consulta de Inicio. Cada operación tiene una consecuencia distinta para la persona: bloquear la entrada, entrar con «Sistema» o mantener Ajustes disponible mientras Inicio ofrece reintentar. [RF-01] [RF-06] [RF-09] [RF-11]
 
-**Plataformas:** Android e iOS. Las referencias locales son [AGENTS.md](../../AGENTS.md), la [constitución](../../docs/constitution.md), la [especificación aprobada](spec.md) y la [guía de diseño instalada](../../.agents/skills/frontend-design/SKILL.md). Esta última está en `.agents/skills/`; la ruta `.codex/skills/` citada por AGENTS.md no existe en el proyecto.
+**Plataformas:** Código compartido compatible con Android e iOS. Las referencias locales son [AGENTS.md](../../AGENTS.md), la [constitución](../../docs/constitution.md), la [especificación aprobada](spec.md) y la [guía de diseño instalada](../../.agents/skills/frontend-design/SKILL.md).
 
 ## 1. Constitution Check
 
@@ -18,6 +18,7 @@ La decisión central es comprobar por separado el acceso general al almacenamien
 | 6. Recordatorios | Fuera del alcance de SPEC-001. Los avisos de espera y error son mensajes de la pantalla, sin programación de notificaciones ni solicitud de permisos. | [RF-06] [RF-07] [RF-10] [RF-11] |
 | 7. Pautas médicas | Fuera del alcance de SPEC-001. El estado de Inicio solo informa sobre la disponibilidad del registro; no contiene datos clínicos ni calcula tratamientos o dosis. | [RF-02] [RF-11] |
 | 8. Idioma | Identificadores, esquema, pruebas y commits en inglés. Mensajes, controles y etiquetas accesibles en español desde `lib/l10n/`, incluidos los que aparecen antes de abrir la base. | [RF-01] a [RF-11] |
+| 9. Validación Android-First | Durante el desarrollo, compilar, ejecutar y validar la app únicamente en Android. Conservar `ios/` y mantener el código compartido independiente de la plataforma. | [RF-01] a [RF-11] |
 
 ## 2. Estructura de módulos y carpetas
 
@@ -198,6 +199,10 @@ El manifiesto declara `material_ui` como dependencia directa. Así, `gen-l10n` i
 
 ## 7. Estrategia de pruebas y evidencia de aceptación
 
+**Desarrollo.** Ejecutar las pruebas automatizadas en host y el recorrido de aceptación en un emulador o dispositivo Android (T25).
+
+**Estabilización previa a Release v1.0.** Reservar para este hito cualquier configuración nativa exclusiva de Apple en `ios/`, la compilación en macOS con Xcode y CocoaPods y la validación en simulador o dispositivo iOS (T26).
+
 | Nivel | Escenario y evidencia exigida | Cobertura |
 |---|---|---|
 | Drift · esquema y acceso | Con `NativeDatabase.memory()`, crear v1, verificar las filas iniciales y confirmar el cambio real de `probe_bit`. Activar `PRAGMA query_only = ON` después de crear el esquema: la lectura debe pasar y la escritura producir el fallo correspondiente. Comprobar que ningún dato de usuario cambió. | [RF-01] [RF-06] [RF-07] |
@@ -207,6 +212,6 @@ El manifiesto declara `material_ui` como dependencia directa. Así, `gen-l10n` i
 | Riverpod · guardado | Retener la confirmación de guardado y observar que la selección anterior sigue activa. Simular fallo en el límite del repositorio, reintentar y confirmar una sola escritura exitosa. Verificar también el nuevo tema del dispositivo si se eligió «Sistema» durante la operación. | [RF-04] [RF-05] [RF-09] [RF-10] |
 | Widgets · navegación e idioma | Recorrer espera → Inicio vacío → «Abrir Ajustes» → Inicio. Repetir con fallo local de Inicio y comprobar que Ajustes abre. Ejecutar con el dispositivo en otro idioma y verificar el texto y la semántica en español, incluido qué destino está seleccionado. | [RF-01] [RF-02] [RF-03] [RF-06] [RF-07] [RF-11] |
 | Widgets · apariencia y accesibilidad | Comprobar tokens para ambos temas, contraste por pareja, estilos por función y selección adicional al color. Cambiar luminosidad durante la espera, en el aviso y durante el segundo plano. Al reanudar, verificar el primer fotograma y la sección. Comprobar mensajes completos y acciones alcanzables en un dispositivo estrecho con texto ampliado. | [RF-02] [RF-03] [RF-04] [RF-05] [RF-06] [RF-08] [RF-09] [RF-10] [RF-11] |
-| Disco y plataformas | Abrir un archivo temporal, guardar «Oscuro», cerrar realmente la conexión y reabrir el mismo archivo. Usar aparte un archivo ilegible o inválido y comprobar que se conserva tras fallar. En Android e iOS validar instalación nueva en modo avión, reapertura, segundo plano, lector de pantalla y tamaño máximo de texto del sistema. | [RF-01] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] |
+| Disco y Android | Abrir un archivo temporal, guardar «Oscuro», cerrar realmente la conexión y reabrir el mismo archivo. Usar aparte un archivo ilegible o inválido y comprobar que se conserva tras fallar. En Android validar instalación nueva en modo avión, reapertura, segundo plano, lector de pantalla y tamaño máximo de texto del sistema. | [RF-01] [RF-03] [RF-04] [RF-05] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RF-11] |
 
 Los dobles de prueba se limitan a fronteras como el reloj o un repositorio pendiente para controlar el orden de los eventos. Las consultas y transacciones se prueban con SQLite real. Antes del cierre se exige regenerar los artefactos de Drift que correspondan, comprobar formato, ejecutar `dart analyze --fatal-infos`, obtener la suite completa en verde con `flutter test --no-pub` y revisar el alcance en Git. [RF-01] a [RF-11]
