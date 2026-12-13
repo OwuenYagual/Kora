@@ -160,7 +160,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** El historial distingue los estados sin falsos vacíos y anuncia una sola vez la identidad y las fechas de cada entrada. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): display accessible vaccination histories [SPEC-003]`.
 
-- [ ] **T13 — Construir el formulario y sus preguntas** · 55 min · [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-11] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T13 — Construir el formulario y sus preguntas** · 55 min · [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-11] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T10 y T12.
 
