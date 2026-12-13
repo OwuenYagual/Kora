@@ -474,6 +474,270 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se guardó el cambio de apariencia'**
   String get themeSaveFailed;
+
+  /// No description provided for @vaccinationHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacunas'**
+  String get vaccinationHistory;
+
+  /// No description provided for @vaccinationOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacunas de {pet}'**
+  String vaccinationOpen(String pet);
+
+  /// No description provided for @vaccinationRegister.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar vacuna'**
+  String get vaccinationRegister;
+
+  /// No description provided for @vaccinationDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle de vacuna'**
+  String get vaccinationDetail;
+
+  /// No description provided for @vaccinationEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get vaccinationEdit;
+
+  /// No description provided for @vaccinationLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando…'**
+  String get vaccinationLoading;
+
+  /// No description provided for @vaccinationEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay vacunas registradas para esta mascota'**
+  String get vaccinationEmpty;
+
+  /// No description provided for @vaccinationUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximas dosis'**
+  String get vaccinationUpcoming;
+
+  /// No description provided for @vaccinationNoUpcoming.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay próximas dosis sin completar'**
+  String get vaccinationNoUpcoming;
+
+  /// No description provided for @vaccinationName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la vacuna'**
+  String get vaccinationName;
+
+  /// No description provided for @vaccinationAppliedInput.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de aplicación (AAAA-MM-DD)'**
+  String get vaccinationAppliedInput;
+
+  /// No description provided for @vaccinationDueInput.
+  ///
+  /// In es, this message translates to:
+  /// **'Próxima dosis (AAAA-MM-DD)'**
+  String get vaccinationDueInput;
+
+  /// No description provided for @vaccinationNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones'**
+  String get vaccinationNotes;
+
+  /// No description provided for @vaccinationApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicada el {date}'**
+  String vaccinationApplied(String date);
+
+  /// No description provided for @vaccinationDue.
+  ///
+  /// In es, this message translates to:
+  /// **'Próxima dosis prevista para {date}'**
+  String vaccinationDue(String date);
+
+  /// No description provided for @vaccinationCompleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Completada'**
+  String get vaccinationCompleted;
+
+  /// No description provided for @vaccinationActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha real de aplicación {date}'**
+  String vaccinationActual(String date);
+
+  /// No description provided for @vaccinationOrdinal.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, {position} de {total}'**
+  String vaccinationOrdinal(String name, int position, int total);
+
+  /// No description provided for @vaccinationBeforeBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'La aplicación no puede ser anterior al nacimiento'**
+  String get vaccinationBeforeBirth;
+
+  /// No description provided for @vaccinationDueInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'La próxima dosis debe ser posterior a la aplicación'**
+  String get vaccinationDueInvalid;
+
+  /// No description provided for @vaccinationNotesLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa hasta 500 caracteres'**
+  String get vaccinationNotesLength;
+
+  /// No description provided for @vaccinationDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una vacuna con ese nombre y fecha'**
+  String get vaccinationDuplicate;
+
+  /// No description provided for @vaccinationReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar'**
+  String get vaccinationReview;
+
+  /// No description provided for @vaccinationSaveAnyway.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar de todas formas'**
+  String get vaccinationSaveAnyway;
+
+  /// No description provided for @vaccinationMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Corresponde a una dosis prevista?'**
+  String get vaccinationMatch;
+
+  /// No description provided for @vaccinationCandidate.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, aplicada el {applied}, prevista para {due}'**
+  String vaccinationCandidate(String name, String applied, String due);
+
+  /// No description provided for @vaccinationLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como completada'**
+  String get vaccinationLink;
+
+  /// No description provided for @vaccinationSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar sin vincular'**
+  String get vaccinationSkip;
+
+  /// No description provided for @vaccinationDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar {name} del {date} de {pet}?'**
+  String vaccinationDeleteTitle(String name, String date, String pet);
+
+  /// No description provided for @vaccinationDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get vaccinationDelete;
+
+  /// No description provided for @vaccinationCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get vaccinationCancel;
+
+  /// No description provided for @vaccinationDeleting.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminando…'**
+  String get vaccinationDeleting;
+
+  /// No description provided for @vaccinationUnlink.
+  ///
+  /// In es, this message translates to:
+  /// **'Se desvincularán estas aplicaciones'**
+  String get vaccinationUnlink;
+
+  /// No description provided for @vaccinationRestoreDue.
+  ///
+  /// In es, this message translates to:
+  /// **'La previsión del {date} volverá a Próximas dosis'**
+  String vaccinationRestoreDue(String date);
+
+  /// No description provided for @vaccinationKeepActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conservará la aplicación del {date}'**
+  String vaccinationKeepActual(String date);
+
+  /// No description provided for @vaccinationConfirmChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar cambios'**
+  String get vaccinationConfirmChange;
+
+  /// No description provided for @vaccinationPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial incompleto: {count, plural, =1{1 entrada ilegible} other{{count} entradas ilegibles}}'**
+  String vaccinationPartial(int count);
+
+  /// No description provided for @vaccinationLimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se comprobarán las coincidencias de las entradas disponibles'**
+  String get vaccinationLimited;
+
+  /// No description provided for @vaccinationReadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar el historial'**
+  String get vaccinationReadFailed;
+
+  /// No description provided for @vaccinationMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la aplicación'**
+  String get vaccinationMissing;
+
+  /// No description provided for @vaccinationSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se guardó la vacuna'**
+  String get vaccinationSaveFailed;
+
+  /// No description provided for @vaccinationDeleteFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se eliminó la vacuna'**
+  String get vaccinationDeleteFailed;
+
+  /// No description provided for @vaccinationChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'El historial cambió. Revisa los datos'**
+  String get vaccinationChanged;
+
+  /// No description provided for @vaccinationDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios de esta vacuna?'**
+  String get vaccinationDiscard;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:kora/app/app_providers.dart';
 import 'package:kora/app/kora_app.dart';
 import 'package:kora/core/storage/app_database.dart';
@@ -240,6 +241,80 @@ void main() {
     expect(messages.themeSaveFailed, 'No se guardó el cambio de apariencia');
     expect(messages.retry, 'Reintentar');
     expect(messages.retrySaveAppearance, 'Reintentar guardar la apariencia');
+  });
+
+  testWidgets('An English device gets the Spanish vaccination catalog', (
+    tester,
+  ) async {
+    final platform = tester.platformDispatcher;
+    platform.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(platform.clearLocalesTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          startupControllerProvider.overrideWith(
+            () => _FixedStartup(StartupBlocked.checking),
+          ),
+        ],
+        child: const KoraApp(),
+      ),
+    );
+    final context = tester.element(
+      find.text('Abriendo los datos del dispositivo'),
+    );
+    final locale = Localizations.localeOf(context);
+    expect(locale, const Locale('es'));
+    final messages = AppLocalizations.of(context);
+
+    expect(messages.vaccinationHistory, 'Vacunas');
+    expect(messages.vaccinationRegister, 'Registrar vacuna');
+    expect(
+      messages.vaccinationPartial(1),
+      'Historial incompleto: 1 entrada ilegible',
+    );
+    expect(
+      messages.vaccinationPartial(3),
+      'Historial incompleto: 3 entradas ilegibles',
+    );
+    expect(
+      messages.petRequiredField(messages.vaccinationName),
+      'Nombre de la vacuna (campo obligatorio)',
+    );
+    expect(
+      messages.petRequiredField(messages.vaccinationAppliedInput),
+      'Fecha de aplicación (AAAA-MM-DD) (campo obligatorio)',
+    );
+    expect(messages.petRequiredError, 'Completa este campo');
+
+    final pet = messages.petRowLabel(
+      'Luna',
+      messages.petSpeciesOrdinal('Gato', 2, 3),
+    );
+    final name = messages.vaccinationOrdinal('Triple', 1, 2);
+    expect(messages.vaccinationOpen(pet), 'Vacunas de Luna, Gato, 2 de 3');
+    expect(name, 'Triple, 1 de 2');
+
+    final dateFormat = DateFormat.yMMMMd(locale.toLanguageTag());
+    final due = dateFormat.format(DateTime(2026, 12, 31));
+    final actual = dateFormat.format(DateTime(2027, 1, 2));
+    expect(
+      messages.vaccinationDue(due),
+      'Próxima dosis prevista para 31 de diciembre de 2026',
+    );
+    expect(
+      messages.vaccinationActual(actual),
+      'Fecha real de aplicación 2 de enero de 2027',
+    );
+    expect(
+      messages.vaccinationDeleteTitle(name, actual, pet),
+      '¿Eliminar Triple, 1 de 2 del 2 de enero de 2027 de Luna, Gato, 2 de 3?',
+    );
+    expect(messages.vaccinationSaveFailed, 'No se guardó la vacuna');
+    expect(
+      messages.vaccinationDiscard,
+      '¿Descartar los cambios de esta vacuna?',
+    );
   });
 
   for (final (choice, initialDeviceBrightness, expectedTheme, label) in [

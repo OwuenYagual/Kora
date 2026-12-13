@@ -12,7 +12,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 1. Localización y persistencia local
 
-- [ ] **T01 — Preparar el catálogo español de vacunas** · 25 min · [RNF-03] [RNF-04]
+- [x] **T01 — Preparar el catálogo español de vacunas** · 25 min · [RNF-03] [RNF-04]
 
   **Depende de.** Base de SPEC-002 y plan de SPEC-003 aprobados.
 

@@ -89,5 +89,105 @@
   "themeDark": "Oscuro",
   "themeSaving": "Guardando la apariencia",
   "themeReadFailed": "No se pudo recuperar tu elección. Kora está usando la apariencia del dispositivo",
-  "themeSaveFailed": "No se guardó el cambio de apariencia"
+  "themeSaveFailed": "No se guardó el cambio de apariencia",
+  "vaccinationHistory": "Vacunas",
+  "vaccinationOpen": "Vacunas de {pet}",
+  "@vaccinationOpen": {
+    "placeholders": {
+      "pet": { "type": "String" }
+    }
+  },
+  "vaccinationRegister": "Registrar vacuna",
+  "vaccinationDetail": "Detalle de vacuna",
+  "vaccinationEdit": "Editar",
+  "vaccinationLoading": "Cargando…",
+  "vaccinationEmpty": "Aún no hay vacunas registradas para esta mascota",
+  "vaccinationUpcoming": "Próximas dosis",
+  "vaccinationNoUpcoming": "No hay próximas dosis sin completar",
+  "vaccinationName": "Nombre de la vacuna",
+  "vaccinationAppliedInput": "Fecha de aplicación (AAAA-MM-DD)",
+  "vaccinationDueInput": "Próxima dosis (AAAA-MM-DD)",
+  "vaccinationNotes": "Observaciones",
+  "vaccinationApplied": "Aplicada el {date}",
+  "@vaccinationApplied": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "vaccinationDue": "Próxima dosis prevista para {date}",
+  "@vaccinationDue": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "vaccinationCompleted": "Completada",
+  "vaccinationActual": "Fecha real de aplicación {date}",
+  "@vaccinationActual": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "vaccinationOrdinal": "{name}, {position} de {total}",
+  "@vaccinationOrdinal": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "position": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "vaccinationBeforeBirth": "La aplicación no puede ser anterior al nacimiento",
+  "vaccinationDueInvalid": "La próxima dosis debe ser posterior a la aplicación",
+  "vaccinationNotesLength": "Usa hasta 500 caracteres",
+  "vaccinationDuplicate": "Ya hay una vacuna con ese nombre y fecha",
+  "vaccinationReview": "Revisar",
+  "vaccinationSaveAnyway": "Guardar de todas formas",
+  "vaccinationMatch": "¿Corresponde a una dosis prevista?",
+  "vaccinationCandidate": "{name}, aplicada el {applied}, prevista para {due}",
+  "@vaccinationCandidate": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "applied": { "type": "String" },
+      "due": { "type": "String" }
+    }
+  },
+  "vaccinationLink": "Marcar como completada",
+  "vaccinationSkip": "Continuar sin vincular",
+  "vaccinationDeleteTitle": "¿Eliminar {name} del {date} de {pet}?",
+  "@vaccinationDeleteTitle": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "date": { "type": "String" },
+      "pet": { "type": "String" }
+    }
+  },
+  "vaccinationDelete": "Eliminar",
+  "vaccinationCancel": "Cancelar",
+  "vaccinationDeleting": "Eliminando…",
+  "vaccinationUnlink": "Se desvincularán estas aplicaciones",
+  "vaccinationRestoreDue": "La previsión del {date} volverá a Próximas dosis",
+  "@vaccinationRestoreDue": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "vaccinationKeepActual": "Se conservará la aplicación del {date}",
+  "@vaccinationKeepActual": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "vaccinationConfirmChange": "Confirmar cambios",
+  "vaccinationPartial": "Historial incompleto: {count, plural, =1{1 entrada ilegible} other{{count} entradas ilegibles}}",
+  "@vaccinationPartial": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "vaccinationLimited": "Solo se comprobarán las coincidencias de las entradas disponibles",
+  "vaccinationReadFailed": "No se pudo consultar el historial",
+  "vaccinationMissing": "No se encontró la aplicación",
+  "vaccinationSaveFailed": "No se guardó la vacuna",
+  "vaccinationDeleteFailed": "No se eliminó la vacuna",
+  "vaccinationChanged": "El historial cambió. Revisa los datos",
+  "vaccinationDiscard": "¿Descartar los cambios de esta vacuna?"
 }
