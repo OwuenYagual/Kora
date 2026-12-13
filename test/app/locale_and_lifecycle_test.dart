@@ -17,6 +17,7 @@ import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
 import 'package:kora/features/startup/domain/startup_state.dart';
 import 'package:kora/features/startup/presentation/startup_controller.dart';
+import 'package:kora/features/vaccinations/data/drift_vaccination_repository.dart';
 import 'package:kora/l10n/app_localizations.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +74,11 @@ void main() {
           await tester.tap(row);
           await tester.pumpAndSettle();
           expect(find.text('Luna'), findsOneWidget);
-          expect(find.text('Conejo'), findsOneWidget);
+          expect(find.text('Conejo, $index de 2'), findsOneWidget);
+          expect(
+            find.text('No hay próximas dosis sin completar'),
+            findsOneWidget,
+          );
           expect(
             find.text('Belier'),
             index == 1 ? findsOneWidget : findsNothing,
@@ -104,6 +109,12 @@ void main() {
                     open,
                     countGraphemes: (text) => text.characters.length,
                     localToday: DateTime.now,
+                  ),
+                ),
+                vaccinationRepositoryProvider.overrideWithValue(
+                  DriftVaccinationRepository(
+                    open,
+                    countGraphemes: (text) => text.characters.length,
                   ),
                 ),
               ],
@@ -349,6 +360,12 @@ void main() {
                 () async => database,
                 countGraphemes: (text) => text.characters.length,
                 localToday: DateTime.now,
+              ),
+            ),
+            vaccinationRepositoryProvider.overrideWithValue(
+              DriftVaccinationRepository(
+                () async => database,
+                countGraphemes: (text) => text.characters.length,
               ),
             ),
           ],

@@ -13,10 +13,12 @@ class HomeScreen extends ConsumerWidget {
     super.key,
     required this.onRegister,
     required this.onOpenPet,
+    required this.onOpenVaccinations,
   });
 
   final VoidCallback onRegister;
   final ValueChanged<int> onOpenPet;
+  final ValueChanged<int> onOpenVaccinations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,7 +73,9 @@ class HomeScreen extends ConsumerWidget {
                   _PetRow(
                     key: ValueKey(entry.summary.id),
                     entry: entry,
-                    onTap: () => onOpenPet(entry.summary.id),
+                    onOpenPet: () => onOpenPet(entry.summary.id),
+                    onOpenVaccinations: () =>
+                        onOpenVaccinations(entry.summary.id),
                   ),
               ],
             );
@@ -81,10 +85,16 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _PetRow extends StatelessWidget {
-  const _PetRow({super.key, required this.entry, required this.onTap});
+  const _PetRow({
+    super.key,
+    required this.entry,
+    required this.onOpenPet,
+    required this.onOpenVaccinations,
+  });
 
   final PetListEntry entry;
-  final VoidCallback onTap;
+  final VoidCallback onOpenPet;
+  final VoidCallback onOpenVaccinations;
 
   @override
   Widget build(BuildContext context) {
@@ -104,14 +114,15 @@ class _PetRow extends StatelessWidget {
       child: Icon(Icons.pets, color: theme.colorScheme.onSecondaryContainer),
     );
     final thumbnail = summary.thumbnailJpeg;
+    final label = messages.petRowLabel(summary.name, description);
 
-    return Semantics(
+    final profile = Semantics(
       container: true,
-      label: messages.petRowLabel(summary.name, description),
+      label: label,
       button: true,
-      onTap: onTap,
+      onTap: onOpenPet,
       child: InkWell(
-        onTap: onTap,
+        onTap: onOpenPet,
         excludeFromSemantics: true,
         child: ExcludeSemantics(
           child: Padding(
@@ -149,6 +160,26 @@ class _PetRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        profile,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: onOpenVaccinations,
+            style: TextButton.styleFrom(
+              minimumSize: const Size.square(DesignTokens.minimumTapTarget),
+            ),
+            child: Text(
+              messages.vaccinationHistory,
+              semanticsLabel: messages.vaccinationOpen(label),
+            ),
+          ),
+        ),
+        const Divider(),
+      ],
     );
   }
 }

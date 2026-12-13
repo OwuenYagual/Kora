@@ -7,6 +7,10 @@ import '../features/appearance/presentation/settings_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/pets/presentation/pet_detail_screen.dart';
 import '../features/pets/presentation/pet_form_screen.dart';
+import '../features/vaccinations/domain/vaccination.dart';
+import '../features/vaccinations/presentation/vaccination_detail_screen.dart';
+import '../features/vaccinations/presentation/vaccination_form_screen.dart';
+import '../features/vaccinations/presentation/vaccination_history_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../shared/theme/design_tokens.dart';
 import '../shared/widgets/section_layout.dart';
@@ -37,15 +41,65 @@ class NavigationShell extends ConsumerWidget {
     final messages = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final isHome = section == AppSection.home;
+    final navigator = Navigator.of(context);
     void openSettings() => navigation.select(AppSection.settings);
 
+    String historyPath(int petId) => '/pets/$petId/vaccinations';
+
+    void openVaccinationForm(int petId, {Vaccination? original}) {
+      final suffix = original == null ? 'new' : '${original.id}/edit';
+      navigator.push<int>(
+        MaterialPageRoute<int>(
+          settings: RouteSettings(
+            name: '${historyPath(petId)}/$suffix',
+            arguments: original ?? petId,
+          ),
+          builder: (_) =>
+              VaccinationFormScreen(petId: petId, original: original),
+        ),
+      );
+    }
+
+    void openVaccination(int petId, int vaccinationId) {
+      navigator.push<int>(
+        MaterialPageRoute<int>(
+          settings: RouteSettings(
+            name: '${historyPath(petId)}/$vaccinationId',
+            arguments: (petId: petId, id: vaccinationId),
+          ),
+          builder: (_) => VaccinationDetailScreen(
+            petId: petId,
+            vaccinationId: vaccinationId,
+            onEdit: (original) =>
+                openVaccinationForm(petId, original: original),
+          ),
+        ),
+      );
+    }
+
+    void openVaccinations(int petId) {
+      navigator.push<void>(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: historyPath(petId), arguments: petId),
+          builder: (_) => VaccinationHistoryScreen(
+            petId: petId,
+            onRegister: () => openVaccinationForm(petId),
+            onOpenVaccination: (id) => openVaccination(petId, id),
+          ),
+        ),
+      );
+    }
+
     void openPet(int id) {
-      Navigator.of(context).push(
+      navigator.push<void>(
         MaterialPageRoute<void>(
           settings: RouteSettings(name: '/pets/$id', arguments: id),
-          builder: (context) => PetDetailScreen(
+          builder: (_) => PetDetailScreen(
             petId: id,
-            onEdit: (profile) => Navigator.of(context).push(
+            onOpenVaccinations: openVaccinations,
+            onOpenVaccination: (vaccinationId) =>
+                openVaccination(id, vaccinationId),
+            onEdit: (profile) => navigator.push<void>(
               MaterialPageRoute<void>(
                 settings: RouteSettings(
                   name: '/pets/$id/edit',
@@ -70,13 +124,14 @@ class NavigationShell extends ConsumerWidget {
           title: isHome ? messages.home : messages.settings,
           child: isHome
               ? HomeScreen(
-                  onRegister: () => Navigator.of(context).push(
+                  onRegister: () => navigator.push<void>(
                     MaterialPageRoute<void>(
                       settings: const RouteSettings(name: '/pets/new'),
                       builder: (_) => const PetFormScreen(),
                     ),
                   ),
                   onOpenPet: openPet,
+                  onOpenVaccinations: openVaccinations,
                 )
               : const SettingsScreen(),
         ),

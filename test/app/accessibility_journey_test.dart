@@ -12,6 +12,7 @@ import 'package:kora/core/storage/app_database.dart';
 import 'package:kora/features/appearance/data/drift_appearance_repository.dart';
 import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/data/drift_storage_access.dart';
+import 'package:kora/features/vaccinations/data/drift_vaccination_repository.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/widgets/section_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,6 +82,12 @@ void main() {
                 },
                 countGraphemes: (text) => text.characters.length,
                 localToday: DateTime.now,
+              ),
+            ),
+            vaccinationRepositoryProvider.overrideWithValue(
+              DriftVaccinationRepository(
+                () async => database,
+                countGraphemes: (text) => text.characters.length,
               ),
             ),
             appearanceRepositoryProvider.overrideWithValue(

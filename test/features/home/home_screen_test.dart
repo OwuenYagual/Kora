@@ -104,6 +104,17 @@ void main() {
         tester.getSemantics(row),
         isSemantics(label: label, isButton: true, hasTapAction: true),
       );
+      final vaccines = find.bySemanticsLabel('Vacunas de $label');
+      expect(vaccines, findsOneWidget);
+      expect(
+        tester.getSemantics(vaccines),
+        isSemantics(
+          label: 'Vacunas de $label',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(find.descendant(of: row, matching: vaccines), findsNothing);
     }
     expect(
       tester.getTopLeft(find.text('Bruno')).dy,

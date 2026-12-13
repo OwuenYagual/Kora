@@ -10,6 +10,7 @@ import 'package:kora/features/pets/domain/pet_draft.dart';
 import 'package:kora/features/pets/domain/pet_profile.dart';
 import 'package:kora/features/pets/domain/pet_repository.dart';
 import 'package:kora/features/pets/presentation/pet_detail_screen.dart';
+import 'package:kora/features/vaccinations/data/drift_vaccination_repository.dart';
 import 'package:kora/l10n/app_localizations.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,11 +19,13 @@ void main() {
   late AppDatabase database;
   late DriftPetRepository repository;
   late Future<AppDatabase> Function() openDatabase;
+  late bool failVaccinations;
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     openDatabase = () async => database;
+    failVaccinations = false;
     repository = DriftPetRepository(
       () => openDatabase(),
       countGraphemes: (text) => text.characters.length,
@@ -42,8 +45,21 @@ void main() {
     await tester.pump(Duration.zero);
   }
 
-  Widget host(int id, {ValueChanged<PetProfile>? onEdit}) => ProviderScope(
-    overrides: [petRepositoryProvider.overrideWithValue(repository)],
+  Widget host(
+    int id, {
+    ValueChanged<PetProfile>? onEdit,
+    ValueChanged<int>? onOpenVaccinations,
+    ValueChanged<int>? onOpenVaccination,
+  }) => ProviderScope(
+    overrides: [
+      petRepositoryProvider.overrideWithValue(repository),
+      vaccinationRepositoryProvider.overrideWithValue(
+        DriftVaccinationRepository(() async {
+          if (failVaccinations) throw StateError('vaccinations unavailable');
+          return database;
+        }, countGraphemes: (text) => text.characters.length),
+      ),
+    ],
     child: MaterialApp(
       theme: KoraTheme.light,
       locale: const Locale('es'),
@@ -54,8 +70,12 @@ void main() {
           body: TextButton(
             onPressed: () => Navigator.of(context).push<void>(
               MaterialPageRoute(
-                builder: (_) =>
-                    PetDetailScreen(petId: id, onEdit: onEdit ?? (_) {}),
+                builder: (_) => PetDetailScreen(
+                  petId: id,
+                  onEdit: onEdit ?? (_) {},
+                  onOpenVaccinations: onOpenVaccinations ?? (_) {},
+                  onOpenVaccination: onOpenVaccination ?? (_) {},
+                ),
               ),
             ),
             child: const Text('Open test route'),
@@ -118,6 +138,54 @@ void main() {
       await tester.tap(edit);
       expect(edits.single.id, id);
       expect(edits.single.name, 'Nora');
+      await close(tester);
+    },
+  );
+
+  testWidgets(
+    'a vaccination failure leaves the profile and its actions usable',
+    (tester) async {
+      final id = await seed();
+      await database.customStatement(
+        "INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on) "
+        "VALUES (17, ?, 'Rabia', '2024-01-01', '2024-02-01')",
+        [id],
+      );
+      failVaccinations = true;
+      final histories = <int>[];
+      final applications = <int>[];
+      final edits = <PetProfile>[];
+      await tester.pumpWidget(
+        host(
+          id,
+          onEdit: edits.add,
+          onOpenVaccinations: histories.add,
+          onOpenVaccination: applications.add,
+        ),
+      );
+      await tester.tap(find.text('Open test route'));
+      await tester.pumpAndSettle();
+      expect(find.text('Luna'), findsOneWidget);
+      expect(find.text('Gato'), findsOneWidget);
+      expect(find.text('No se pudo consultar el historial'), findsOneWidget);
+      expect(find.text('No hay próximas dosis sin completar'), findsNothing);
+      final edit = find.text('Editar mascota');
+      await tester.ensureVisible(edit);
+      await tester.tap(edit);
+      expect(edits.single.id, id);
+      final vaccines = find.bySemanticsLabel('Vacunas de Luna, Gato');
+      await tester.ensureVisible(vaccines);
+      await tester.tap(vaccines);
+      expect(histories, [id]);
+      failVaccinations = false;
+      final retry = find.text('Reintentar');
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      final forecast = find.text('Rabia');
+      await tester.ensureVisible(forecast);
+      await tester.tap(forecast);
+      expect(applications, [17]);
       await close(tester);
     },
   );

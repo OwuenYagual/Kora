@@ -13,6 +13,7 @@ import 'package:kora/features/appearance/domain/appearance_choice.dart';
 import 'package:kora/features/appearance/domain/appearance_repository.dart';
 import 'package:kora/features/pets/data/drift_pet_repository.dart';
 import 'package:kora/features/startup/domain/storage_access.dart';
+import 'package:kora/features/vaccinations/data/drift_vaccination_repository.dart';
 import 'package:kora/shared/theme/design_tokens.dart';
 import 'package:kora/shared/theme/kora_theme.dart';
 import 'package:kora/shared/widgets/section_layout.dart';
@@ -37,6 +38,13 @@ void main() {
           () async => database,
           countGraphemes: (text) => text.characters.length,
           localToday: DateTime.now,
+        ),
+      ),
+      vaccinationRepositoryProvider.overrideWithValue(
+        DriftVaccinationRepository(
+          () async => database,
+          countGraphemes: (text) => text.characters.length,
+          localToday: () => DateTime(2025, 1, 1),
         ),
       ),
     ],
@@ -106,6 +114,117 @@ void main() {
       await tester.pumpAndSettle();
       _expectSelected(tester, 'Inicio', selected: true);
       expect(find.text('Sol'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+    },
+  );
+
+  testWidgets(
+    'opens each homonym by ID and preserves both vaccination origins',
+    (tester) async {
+      await database.customStatement("""
+      INSERT INTO pets (id, name, species) VALUES (42, 'Luna', 'cat'), (43, 'Luna', 'cat');
+      INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on)
+      VALUES (70, 42, 'Triple', '2024-01-01', '2024-02-01'),
+             (71, 43, 'Rabia', '2024-01-01', '2024-02-01');
+      """);
+      final access = _PendingStorage()
+        ..result.complete(StorageAccessResult.confirmed);
+      await tester.pumpWidget(appWith(access));
+      await tester.pumpAndSettle();
+
+      await _tapTarget(
+        tester,
+        find.bySemanticsLabel('Vacunas de Luna, Gato, 2 de 2'),
+      );
+      _expectRoute(tester, '/pets/43/vaccinations');
+      expect(find.text('Rabia'), findsOneWidget);
+      expect(find.text('Triple'), findsNothing);
+      await _back(tester);
+      _expectSelected(tester, 'Inicio', selected: true);
+
+      await _tapTarget(tester, find.bySemanticsLabel('Luna, Gato, 1 de 2'));
+      _expectRoute(tester, '/pets/42');
+      await _tap(tester, 'Vacunas');
+      _expectRoute(tester, '/pets/42/vaccinations');
+      expect(find.text('Triple'), findsOneWidget);
+      expect(find.text('Rabia'), findsNothing);
+      await _back(tester);
+      _expectRoute(tester, '/pets/42');
+      await _tap(tester, 'Triple');
+      _expectRoute(tester, '/pets/42/vaccinations/70');
+      await _back(tester);
+      _expectRoute(tester, '/pets/42');
+
+      await _tap(tester, 'Triple');
+      await _tap(tester, 'Eliminar vacuna');
+      await _tap(tester, 'Eliminar');
+      _expectRoute(tester, '/pets/42');
+      expect(find.text('No hay próximas dosis sin completar'), findsOneWidget);
+      await _back(tester);
+      _expectSelected(tester, 'Inicio', selected: true);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+    },
+  );
+
+  testWidgets(
+    'create, discard, edit and delete return to their vaccination origin',
+    (tester) async {
+      await database.customStatement(
+        "INSERT INTO pets (id, name, species) VALUES (42, 'Luna', 'cat')",
+      );
+      final access = _PendingStorage()
+        ..result.complete(StorageAccessResult.confirmed);
+      await tester.pumpWidget(appWith(access));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Vacunas');
+      _expectRoute(tester, '/pets/42/vaccinations');
+      for (final save in [false, true]) {
+        await _tap(tester, 'Registrar vacuna');
+        _expectRoute(tester, '/pets/42/vaccinations/new');
+        await tester.enterText(
+          find.byKey(const ValueKey('vaccination-name')),
+          'Triple',
+        );
+        await tester.enterText(
+          find.byKey(const ValueKey('vaccination-applied')),
+          '2024-06-01',
+        );
+        await tester.pump();
+        if (!save) await _back(tester);
+        await _tap(tester, save ? 'Guardar' : 'Descartar cambios');
+        _expectRoute(tester, '/pets/42/vaccinations');
+        expect(find.text('Triple'), save ? findsOneWidget : findsNothing);
+      }
+      await _tap(tester, 'Triple');
+      _expectRoute(tester, '/pets/42/vaccinations/1');
+      for (final save in [false, true]) {
+        await _tap(tester, 'Editar');
+        _expectRoute(tester, '/pets/42/vaccinations/1/edit');
+        expect(find.text('Triple'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('vaccination-name')),
+          'Rabia',
+        );
+        await tester.pump();
+        if (!save) await _back(tester);
+        await _tap(tester, save ? 'Guardar' : 'Descartar cambios');
+        _expectRoute(tester, '/pets/42/vaccinations/1');
+        expect(find.text(save ? 'Rabia' : 'Triple'), findsOneWidget);
+      }
+      await _tap(tester, 'Eliminar vacuna');
+      await _tap(tester, 'Cancelar');
+      _expectRoute(tester, '/pets/42/vaccinations/1');
+      await _tap(tester, 'Eliminar vacuna');
+      await _tap(tester, 'Eliminar');
+      _expectRoute(tester, '/pets/42/vaccinations');
+      expect(
+        find.text('Aún no hay vacunas registradas para esta mascota'),
+        findsOneWidget,
+      );
+      await _back(tester);
+      _expectSelected(tester, 'Inicio', selected: true);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(Duration.zero);
     },
@@ -236,11 +355,18 @@ void main() {
   );
 }
 
-Future<void> _tap(WidgetTester tester, String label) async {
-  final target = find.text(label).last;
+Future<void> _tap(WidgetTester tester, String label) =>
+    _tapTarget(tester, find.text(label).last);
+
+Future<void> _tapTarget(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
   await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 
@@ -248,7 +374,7 @@ void _expectRoute(WidgetTester tester, String name) {
   expect(_destination('Inicio'), findsNothing);
   expect(_destination('Ajustes'), findsNothing);
   expect(
-    ModalRoute.of(tester.element(find.byType(SectionLayout)))!.settings.name,
+    ModalRoute.of(tester.element(find.byType(Scaffold).first))!.settings.name,
     name,
   );
 }

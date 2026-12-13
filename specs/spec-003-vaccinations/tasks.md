@@ -196,7 +196,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** La sección mantiene orden cronológico y conserva fechas pasadas sin atribuir estados clínicos. Cada acción identifica la aplicación original. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): show outstanding doses in chronological order [SPEC-003]`.
 
-- [ ] **T16 — Conectar Inicio, ficha y rutas de vacunas** · 50 min · [RF-01] [RF-06] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-17] [RF-18] [RNF-03] [RNF-04]
+- [x] **T16 — Conectar Inicio, ficha y rutas de vacunas** · 50 min · [RF-01] [RF-06] [RF-08] [RF-09] [RF-10] [RF-11] [RF-12] [RF-17] [RF-18] [RNF-03] [RNF-04]
 
   **Depende de.** T12, T13, T14 y T15.
 
