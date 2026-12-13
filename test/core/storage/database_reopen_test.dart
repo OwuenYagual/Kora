@@ -43,6 +43,7 @@ void main() {
       final opening = first.open();
       final concurrent = first.open();
       final db = await opening;
+      expect(await _foreignKeys(db), 1);
       expect(await concurrent, same(db));
       expect(await first.open(), same(db));
       expect(await file.exists(), isTrue);
@@ -57,6 +58,7 @@ void main() {
 
       final next = newSession();
       final reopened = await next.open();
+      expect(await _foreignKeys(reopened), 1);
       expect(
         await DriftAppearanceRepository(next.open).read(),
         isA<SavedAppearancePreference>().having(
@@ -134,7 +136,7 @@ void main() {
       await db.customStatement(
         "INSERT INTO appearance_preference (id, mode, updated_at_utc_ms) VALUES (1, 'dark', 456)",
       );
-      await db.customStatement('PRAGMA user_version = 3');
+      await db.customStatement('PRAGMA user_version = 4');
       await first.close();
 
       final original = await file.readAsBytes();
@@ -143,7 +145,7 @@ void main() {
     },
   );
 
-  for (final version in [0, 1]) {
+  for (final version in [0, 1, 2]) {
     test(
       'an unrecognized SQLite schema at version $version is preserved',
       () async {
@@ -172,3 +174,8 @@ void main() {
     expect(await file.readAsBytes(), isEmpty);
   });
 }
+
+Future<int> _foreignKeys(AppDatabase database) async =>
+    (await database.customSelect('PRAGMA foreign_keys').getSingle()).read<int>(
+      'foreign_keys',
+    );

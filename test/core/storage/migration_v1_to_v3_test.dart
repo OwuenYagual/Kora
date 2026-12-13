@@ -38,8 +38,8 @@ void main() {
   Future<List<Map<String, Object?>>> schema(AppDatabase database) async =>
       (await database
               .customSelect(
-                "SELECT name, sql FROM sqlite_schema WHERE type = 'table' "
-                "AND name NOT GLOB 'sqlite_*' ORDER BY name",
+                "SELECT type, name, sql FROM sqlite_schema "
+                "WHERE name NOT GLOB 'sqlite_*' ORDER BY name",
               )
               .get())
           .map((row) => row.data)
@@ -65,11 +65,21 @@ void main() {
       await installed.close();
 
       final first = newSession();
-      expect(await version(await first.open()), 2);
+      expect(await version(await first.open()), 3);
       await first.close();
       final reopened = await newSession().open();
-      expect(await version(reopened), 2);
+      expect(await version(reopened), 3);
       expect(await reopened.customSelect('SELECT * FROM pets').get(), isEmpty);
+      expect(
+        await reopened.customSelect('SELECT * FROM vaccinations').get(),
+        isEmpty,
+      );
+      expect(
+        await reopened
+            .customSelect('SELECT * FROM vaccination_completions')
+            .get(),
+        isEmpty,
+      );
       expect(await schema(reopened), installedSchema);
       expect(
         (await reopened.select(reopened.storageProbe).getSingle()).probeBit,
@@ -87,6 +97,7 @@ void main() {
 
   test('a reader blocking commit leaves v1 intact and permits retry', () async {
     final reader = AppDatabase(NativeDatabase(file, enableMigrations: false));
+    final originalSchema = await schema(reader);
     final upgrader = AppDatabase(
       NativeDatabase(
         file,
@@ -142,16 +153,11 @@ void main() {
             .data,
         {'id': 1, 'mode': 'dark', 'updated_at_utc_ms': 123},
       );
-      expect(
-        await preserved
-            .customSelect("SELECT name FROM sqlite_schema WHERE name = 'pets'")
-            .get(),
-        isEmpty,
-      );
+      expect(await schema(preserved), originalSchema);
     } finally {
       await preserved.close();
     }
-    expect(await version(await newSession().open()), 2);
+    expect(await version(await newSession().open()), 3);
   });
 
   for (final invalidMarker in [

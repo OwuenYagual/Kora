@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kora/core/storage/app_database.dart';
 
 void main() {
-  test('a new v2 database contains only the initial probe row', () async {
+  test('a new v3 database contains only the initial probe row', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
+    expect(version.read<int>('user_version'), 3);
     final tables = await db.customSelect("""
       SELECT name FROM sqlite_schema
       WHERE type = 'table' AND name NOT GLOB 'sqlite_*'
@@ -18,6 +18,8 @@ void main() {
       'appearance_preference',
       'pets',
       'storage_probe',
+      'vaccination_completions',
+      'vaccinations',
     ]);
 
     final probe = await db
@@ -25,10 +27,87 @@ void main() {
         .getSingle();
     expect(probe.data, {'id': 1, 'probe_bit': 0});
     expect(await db.customSelect('SELECT * FROM pets').get(), isEmpty);
+    expect(await db.customSelect('SELECT * FROM vaccinations').get(), isEmpty);
+    expect(
+      await db.customSelect('SELECT * FROM vaccination_completions').get(),
+      isEmpty,
+    );
     expect(
       await db.customSelect('SELECT * FROM appearance_preference').get(),
       isEmpty,
     );
+  });
+
+  test(
+    'the history index orders dates and IDs descending within a pet',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final index = await db
+          .customSelect("PRAGMA index_xinfo('idx_vaccinations_pet_history')")
+          .get();
+      expect(
+        index
+            .where((row) => row.read<int>('key') == 1)
+            .map((row) => (row.read<String>('name'), row.read<int>('desc'))),
+        [('pet_id', 0), ('applied_on', 1), ('id', 1)],
+      );
+    },
+  );
+
+  test('SQLite protects vaccinations and both ends of a completion', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final foreignKeys = await db
+        .customSelect('PRAGMA foreign_keys')
+        .getSingle();
+    expect(foreignKeys.read<int>('foreign_keys'), 1);
+    await db.customStatement("""
+      INSERT INTO pets (id, name, species)
+      VALUES (1, 'Luna', 'cat'), (2, 'Luna', 'cat');
+      INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on)
+      VALUES
+        (1, 1, 'Triple', '2024-01-01', '2024-02-01'),
+        (2, 1, 'Triple', '2024-02-01', '2024-03-01'),
+        (3, 1, 'Triple', '2024-02-01', NULL),
+        (4, 2, 'Triple', '2024-02-01', NULL);
+      """);
+
+    const completion = 'INSERT INTO vaccination_completions VALUES';
+    await db.customStatement('$completion (1, 1, 2)');
+    for (final statement in [
+      "INSERT INTO vaccinations (pet_id, name, applied_on) VALUES (99, 'Triple', '2024-02-01')",
+      "UPDATE vaccinations SET name = X'FF' WHERE id = 3",
+      "UPDATE vaccinations SET name = ' ' WHERE id = 3",
+      "UPDATE vaccinations SET applied_on = '2024-2-01' WHERE id = 3",
+      "UPDATE vaccinations SET applied_on = X'323032342D30322D3031' WHERE id = 3",
+      "UPDATE vaccinations SET next_due_on = '2024-02-01' WHERE id = 3",
+      "UPDATE vaccinations SET next_due_on = '2024-03-1' WHERE id = 3",
+      "UPDATE vaccinations SET notes = X'FF' WHERE id = 3",
+      "UPDATE vaccinations SET notes = ' ' WHERE id = 3",
+      '$completion (1, 3, 3)',
+      '$completion (1, 1, 3)',
+      '$completion (1, 3, 2)',
+      '$completion (1, 3, 4)',
+      '$completion (2, 3, 4)',
+      'DELETE FROM vaccinations WHERE id = 1',
+      'DELETE FROM vaccinations WHERE id = 2',
+      'UPDATE vaccinations SET id = 9 WHERE id = 1',
+      'UPDATE vaccinations SET id = 9 WHERE id = 2',
+      'DELETE FROM pets WHERE id = 1',
+      'UPDATE pets SET id = 9 WHERE id = 1',
+    ]) {
+      await expectLater(
+        db.customStatement(statement),
+        throwsA(
+          isA<SqliteException>().having((e) => e.resultCode, 'constraint', 19),
+        ),
+        reason: statement,
+      );
+    }
+
+    await db.customStatement('$completion (1, 2, 3)');
+    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
 
   test('SQLite enforces singleton rows and valid probe and pet values', () async {

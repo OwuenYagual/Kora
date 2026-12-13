@@ -24,7 +24,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** El catálogo generado cubre todos los mensajes sin editar los generados a mano. Ejecutar `flutter gen-l10n`, `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): localize vaccination messages in Spanish [SPEC-003]`.
 
-- [ ] **T02 — Migrar las bases v1 y v2 al esquema v3** · 75 min · [RF-07] [RF-16] [RNF-01] [RNF-05]
+- [x] **T02 — Migrar las bases v1 y v2 al esquema v3** · 75 min · [RF-07] [RF-16] [RNF-01] [RNF-05]
 
   **Depende de.** T01.
 

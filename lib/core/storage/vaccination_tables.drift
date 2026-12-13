@@ -1,0 +1,35 @@
+import 'pet_tables.drift';
+
+CREATE TABLE vaccinations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  name TEXT NOT NULL CHECK (typeof(name) = 'text' AND length(trim(name)) > 0),
+  applied_on TEXT NOT NULL CHECK (
+    typeof(applied_on) = 'text'
+    AND applied_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+  ),
+  next_due_on TEXT DEFAULT NULL CHECK (
+    next_due_on IS NULL OR (
+      typeof(next_due_on) = 'text'
+      AND next_due_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+      AND next_due_on > applied_on
+    )
+  ),
+  notes TEXT DEFAULT NULL CHECK (
+    notes IS NULL OR (typeof(notes) = 'text' AND length(trim(notes)) > 0)
+  ),
+  UNIQUE (pet_id, id)
+);
+
+CREATE INDEX idx_vaccinations_pet_history ON vaccinations (pet_id, applied_on DESC, id DESC);
+
+CREATE TABLE vaccination_completions (
+  pet_id INTEGER NOT NULL,
+  source_id INTEGER NOT NULL,
+  actual_id INTEGER NOT NULL,
+  PRIMARY KEY (pet_id, source_id),
+  UNIQUE (pet_id, actual_id),
+  CHECK (source_id <> actual_id),
+  FOREIGN KEY (pet_id, source_id) REFERENCES vaccinations(pet_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  FOREIGN KEY (pet_id, actual_id) REFERENCES vaccinations(pet_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
