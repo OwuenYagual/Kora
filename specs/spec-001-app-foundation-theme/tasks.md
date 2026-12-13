@@ -122,9 +122,11 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** queda registrado el dispositivo y el resultado del mismo recorrido en modo avión, incluida la persistencia de la elección tras reapertura y el uso de Inicio y Ajustes con VoiceOver y texto al máximo.
 
-- [ ] **T27 · Cerrar la trazabilidad de SPEC-001** · 20 min · [RF-01] a [RF-11]
+- [x] **T27 · Cerrar la trazabilidad de SPEC-001** · 20 min · [RF-01] a [RF-11]
 
   **Hecho cuando:** cada RF tiene una prueba identificada que pasa, constan los resultados de Android (T25), repetir la generación deja los archivos sin diferencias y pasan formato, análisis y `flutter test --no-pub`.
+
+  **Verificación de cierre.** `dart run build_runner build` y `flutter gen-l10n` dejaron los artefactos sin diferencias de contenido en Git. El formato no requirió cambios, `dart analyze --fatal-infos` no reportó incidencias y `flutter test --no-pub` pasó las 95 pruebas.
 
 ### Trazabilidad de la validación por plataforma
 
@@ -132,3 +134,21 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 |---|---|---|---|
 | T25 · Android | RF-01 a RF-05 y RF-08 | `[x]` Completada | Cierre de SPEC-001 |
 | T26 · iOS | RF-01 a RF-05 y RF-08 | `[~]` Diferida a Release v1.0 | Estabilización previa a v1.0 |
+
+### T27 · Matriz de trazabilidad
+
+La columna Android se refiere al [resultado de T25](#5-aceptación), registrado el 9 de diciembre de 2026 en un HONOR ALT-LX3 con Android 14. T26 (iOS) queda diferida a la estabilización previa a Release v1.0.
+
+| Requisito | Pruebas automatizadas en host | Evidencia Android (T25) |
+|---|---|---|
+| RF-01 | [Navegación](../../test/app/navigation_test.dart#L42) abre Inicio tras confirmar acceso. [Almacenamiento](../../test/features/startup/storage_access_test.dart#L26) verifica el commit de la comprobación. | Primera apertura con datos vaciados, modo avión y sin red predeterminada. Kora abrió Inicio directamente. |
+| RF-02 | [Inicio](../../test/features/home/home_screen_test.dart#L57) muestra el vacío confirmado y permite abrir Ajustes. | Inicio mostró el registro vacío. Se abrió Ajustes con TalkBack. |
+| RF-03 | [Navegación](../../test/app/navigation_test.dart#L42) comprueba ambos destinos y [el cambio de sección](../../test/app/navigation_test.dart#L80) verifica los indicadores visual y semántico. | Navegación a Ajustes con TalkBack y texto en «Enorme». |
+| RF-04 | [Ciclo de vida](../../test/app/locale_and_lifecycle_test.dart#L82) comprueba «Sistema» por defecto y el primer fotograma al reanudar con cada opción. [Apariencia](../../test/features/appearance/appearance_controller_test.dart#L60) verifica los cambios de brillo con «Sistema». | Primera apertura en oscuro. Después de elegir «Claro», el regreso desde segundo plano conservó Ajustes y la selección. |
+| RF-05 | [Ajustes](../../test/features/appearance/settings_screen_test.dart#L54) verifica el estado pendiente y la aplicación de «Oscuro» tras guardar. [Reapertura](../../test/core/storage/database_reopen_test.dart#L39) comprueba que se recupera la elección del mismo archivo SQLite. | Se eligió «Claro» con TalkBack y, tras detener el proceso y reabrir en modo avión, Inicio conservó el tema claro. |
+| RF-06 | [Pantalla de acceso](../../test/features/startup/startup_gate_test.dart#L26) verifica la espera y [los tres avisos](../../test/features/startup/startup_gate_test.dart#L63), incluido el vencimiento a los 10 segundos, con la navegación bloqueada. | El recorrido de T25 comprobó el acceso exitoso. |
+| RF-07 | [Pantalla de acceso](../../test/features/startup/startup_gate_test.dart#L100) comprueba un solo intento y vuelve a ofrecer «Reintentar» si falla. [Controlador](../../test/features/startup/startup_controller_test.dart#L148) descarta el resultado vencido y recupera la elección guardada. [SQLite](../../test/features/startup/storage_access_test.dart#L39) confirma que el reintento conserva los datos. | Sin escenario de reintento registrado en T25. |
+| RF-08 | [Pantalla de acceso](../../test/features/startup/startup_gate_test.dart#L26) y [ciclo de vida](../../test/app/locale_and_lifecycle_test.dart#L161) verifican la apariencia del dispositivo durante la espera y los avisos de arranque. | Primera apertura en oscuro como observación del recorrido. Los cambios durante la espera y los avisos se verifican en host. |
+| RF-09 | [Ajustes](../../test/features/appearance/settings_screen_test.dart#L136) comprueba la entrada con «Sistema», el aviso y la conservación del valor hasta confirmar una nueva elección. | Sin escenario de preferencia ilegible registrado en T25. |
+| RF-10 | [Ajustes](../../test/features/appearance/settings_screen_test.dart#L54) verifica que el fallo conserva «Claro», ofrece «Reintentar» y aplica «Oscuro» tras la confirmación. | Sin fallo de guardado registrado en T25. |
+| RF-11 | [Inicio](../../test/features/home/home_screen_test.dart#L98) comprueba que el fallo mantiene Ajustes accesible y que el reintento muestra el vacío solo tras confirmarlo. | El recorrido de T25 comprobó la consulta exitosa con registro vacío. |
