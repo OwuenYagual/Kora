@@ -2,7 +2,7 @@
 
 **Estado:** APPROVED
 
-Las tareas están en orden de dependencia. Cada casilla corresponde a un commit e incluye su prueba específica. Las estimaciones suponen el SDK y los dispositivos de prueba preparados. La validación de iOS requiere acceso a macOS con Xcode.
+Las tareas están en orden de dependencia. Cada casilla corresponde a un commit e incluye su prueba específica. Las estimaciones suponen el SDK y un emulador o dispositivo Android preparados. Durante el desarrollo, compilar, ejecutar y realizar QA únicamente en Android.
 
 **Cierre de cada tarea.** Incluir la casilla marcada en el mismo commit que el cambio. Usar el formato `<tipo>(<feature>): <resumen imperativo en inglés> [SPEC-001]`. Para cambios en Dart, verificar formato, `dart analyze --fatal-infos` y `flutter test --no-pub`. Cuando cambien tablas o providers, ejecutar también la generación indicada en `AGENTS.md`.
 
@@ -118,10 +118,17 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Resultado en Android (2026-12-09).** Teléfono físico HONOR ALT-LX3 con Android 14 y APK de depuración de `4013669`. Con los datos de Kora vaciados, modo avión activo y sin red predeterminada, la app abrió Inicio en oscuro con el mensaje de registro vacío. Con TalkBack activo y el tamaño del texto en «Enorme» (`font_scale=1.45`), se verificaron los anuncios y se usaron los gestos del lector para abrir Ajustes y elegir «Claro». Al volver del segundo plano, Ajustes permaneció abierto con «Claro» seleccionado. Tras detener el proceso y abrir de nuevo en modo avión, Inicio conservó el tema claro. Se restauraron los ajustes del teléfono y se verificó la integridad de la base original mediante SHA-256.
 
-- [ ] **T26 · Validar primer uso y reapertura en iOS** · 25 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-08]
+- [~] **T26 · Validar primer uso y reapertura en iOS** · **Diferida a Release v1.0** · 25 min · [RF-01] [RF-02] [RF-03] [RF-04] [RF-05] [RF-08]
 
   **Hecho cuando:** queda registrado el dispositivo y el resultado del mismo recorrido en modo avión, incluida la persistencia de la elección tras reapertura y el uso de Inicio y Ajustes con VoiceOver y texto al máximo.
 
 - [ ] **T27 · Cerrar la trazabilidad de SPEC-001** · 20 min · [RF-01] a [RF-11]
 
-  **Hecho cuando:** cada RF tiene una prueba identificada que pasa, constan los resultados de Android e iOS, repetir la generación deja los archivos sin diferencias y pasan formato, análisis y `flutter test --no-pub`.
+  **Hecho cuando:** cada RF tiene una prueba identificada que pasa, constan los resultados de Android (T25), repetir la generación deja los archivos sin diferencias y pasan formato, análisis y `flutter test --no-pub`.
+
+### Trazabilidad de la validación por plataforma
+
+| Tarea | Requisitos | Estado | Hito |
+|---|---|---|---|
+| T25 · Android | RF-01 a RF-05 y RF-08 | `[x]` Completada | Cierre de SPEC-001 |
+| T26 · iOS | RF-01 a RF-05 y RF-08 | `[~]` Diferida a Release v1.0 | Estabilización previa a v1.0 |
