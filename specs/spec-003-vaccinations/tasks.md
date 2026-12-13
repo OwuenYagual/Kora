@@ -50,7 +50,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Los errores identifican cada campo sin truncar el borrador. Los días registrados no se desplazan con la zona ni se invalidan al cambiar el nacimiento. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): validate vaccination drafts and civil dates [SPEC-003]`.
 
-- [ ] **T04 — Resolver coincidencias, previsiones y continuidad** · 45 min · [RF-07] [RF-09] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-05]
+- [x] **T04 — Resolver coincidencias, previsiones y continuidad** · 45 min · [RF-07] [RF-09] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-05]
 
   **Depende de.** T03.
 

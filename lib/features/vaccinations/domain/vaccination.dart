@@ -29,6 +29,29 @@ class VaccinationCompletion {
   final int actualId;
 }
 
+typedef VaccinationOrdinal = ({int position, int total});
+
+class VaccinationSnapshot {
+  VaccinationSnapshot({
+    required this.petId,
+    required Iterable<Vaccination> history,
+    required Iterable<VaccinationCompletion> completions,
+    required Map<int, VaccinationOrdinal> ordinalById,
+    required Iterable<Vaccination> upcoming,
+    required this.unreadableCount,
+  }) : history = List.unmodifiable(history),
+       completions = List.unmodifiable(completions),
+       ordinalById = Map.unmodifiable(ordinalById),
+       upcoming = List.unmodifiable(upcoming);
+
+  final int petId;
+  final List<Vaccination> history;
+  final List<VaccinationCompletion> completions;
+  final Map<int, VaccinationOrdinal> ordinalById;
+  final List<Vaccination> upcoming;
+  final int unreadableCount;
+}
+
 final _civilDatePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
 /// Checks a stored civil date independently of the clock and the pet's birth.
