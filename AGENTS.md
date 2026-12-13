@@ -35,8 +35,7 @@
 - **Higiene de staging:** Prohibido añadir a *staging* archivos `.env`, claves privadas, bases de datos `.sqlite` de prueba, carpetas de build o estado local de agentes (logs, sesiones o sobrescrituras locales). Solo se versionan configuraciones declarativas compartidas del proyecto.
 
 ## Al terminar cualquier tarea o especificación
-Durante el desarrollo, las verificaciones técnicas obligatorias son las de host de los pasos 2 y 3 y, cuando corresponda, la compilación, ejecución y QA únicamente en Android (emulador o dispositivo). Diferir toda configuración nativa exclusiva de Apple y toda validación de iOS a la estabilización previa a Release v1.0. Mantener el código compartido compatible con ambas plataformas.
-
+Durante el desarrollo, ejecutar las verificaciones de host de los pasos 2 y 3. Cuando corresponda compilar, ejecutar la app o realizar QA visual y funcional, usar únicamente Android (emulador o dispositivo físico). Diferir la configuración nativa exclusiva de Apple y toda validación de iOS a la estabilización previa a Release v1.0. Mantener el código compartido compatible con ambas plataformas.
 1. Si se modificaron tablas de Drift, *providers* de Riverpod o modelos Freezed, ejecutar `dart run build_runner build --delete-conflicting-outputs`.
 2. Ejecutar `dart format --output=none --set-exit-if-changed .` y `dart analyze --fatal-infos`, verificando cero errores y cero advertencias.
 3. Ejecutar `flutter test --no-pub` y confirmar que toda la suite pasa en verde.
