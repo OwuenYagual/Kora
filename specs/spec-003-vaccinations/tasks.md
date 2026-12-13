@@ -62,7 +62,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Las proyecciones mantienen el orden al editar y nunca completan por nombre o tiempo. Retirar B recupera la previsión de A y conserva C sin unirlas. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): derive vaccination history and completion rules [SPEC-003]`.
 
-- [ ] **T05 — Observar el historial y aislar filas ilegibles** · 45 min · [RF-02] [RF-07] [RF-08] [RF-12] [RF-17] [RNF-05]
+- [x] **T05 — Observar el historial y aislar filas ilegibles** · 45 min · [RF-02] [RF-07] [RF-08] [RF-12] [RF-17] [RNF-05]
 
   **Depende de.** T02 y T04.
 
