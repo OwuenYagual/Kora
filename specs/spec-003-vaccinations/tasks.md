@@ -264,7 +264,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** En Release v1.0 se documentan los resultados de VoiceOver y persistencia. Mantener la marca diferida hasta esa validación. En la fase diferida, ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `test(vaccinations): record iOS vaccination acceptance with VoiceOver [SPEC-003]`.
 
-- [ ] **T20 — Cerrar la trazabilidad y la aceptación de SPEC-003** · 20 min · [RNF-06]
+- [x] **T20 — Cerrar la trazabilidad y la aceptación de SPEC-003** · 20 min · [RNF-06]
 
   **Depende de.** T01 a T18 completadas. T19 permanece diferida y no bloquea este cierre.
 
@@ -274,7 +274,44 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Verificación.** Comprobar los commits atómicos de las tareas activas, revisar alcance y ausencia de credenciales, adjuntar el resultado de host y enlazar la evidencia de T18 en esta tarea. Dejar T19 identificada como diferida sin contabilizarla como ejecutada.
 
-  **Hecho cuando:** Cada requisito dispone de prueba o recorrido activo verificable, la matriz coincide con las casillas y queda registrada la validación Android sin adelantar la de iOS. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `docs(vaccinations): close vaccination traceability and Android acceptance [SPEC-003]`.
+  **Hecho cuando:** Cada requisito dispone de prueba o recorrido activo verificable, la matriz coincide con las casillas y queda registrada la validación Android sin adelantar la de iOS. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `docs(vaccinations): close SPEC-003 requirements traceability [SPEC-003]`.
+
+  **Resultado de la auditoría.** Los 18 RF y los seis RNF de la especificación coinciden con la trazabilidad técnica del plan y con la matriz de tareas en ambos sentidos. Se verificaron las dependencias de T01–T18, sus 18 commits atómicos con `tasks.md` y los 20 archivos de pruebas vigentes del inventario. T19 sigue diferida a Release v1.0.
+
+  **Evidencia por requisito.** Los números de caso remiten al [recorrido Android de T18](#t18-evidencia-android). La suite de host aporta las variantes de borde y los fallos reproducibles.
+
+  | Requisitos | Comprobación automatizada | Evidencia en Android |
+  |---|---|---|
+  | RF-01, RF-18 | Navegación, identidad semántica y recorrido integrado | T18, casos 2 y 3 |
+  | RF-02 | Historial, proveedores y recorrido integrado sobre SQLite | T20, historial vacío confirmado |
+  | RF-03, RF-04, RF-05, RF-14 | Borrador y formulario, límites, fechas civiles y observaciones | T18, casos 3, 4 y 5 |
+  | RF-06, RF-15 | Controlador del formulario, alta atómica y coincidencias | T18, caso 3 |
+  | RF-07, RF-08, RF-17 | Migraciones, orden de historial, detalle y próximas dosis | T18, casos 4, 6 y 7 |
+  | RF-09, RF-11 | Edición y descarte en controlador, formulario y navegación | T18, casos 4 y 5 |
+  | RF-10, RF-16 | Eliminación y vínculos en reglas, repositorio y pantallas | T18, casos 4 y 6 |
+  | RF-12, RF-13 | Lectura parcial y bloqueada, fallos y reintentos con SQLite | T20, lectura y escritura con datos de prueba controlados |
+  | RNF-01, RNF-05 | Migraciones, integridad, reversión y reapertura en SQLite | T18, casos 2, 4 y 6, y T20, recuperación de escritura |
+  | RNF-02 | Estados pendientes y pulsaciones repetidas en controladores y widgets | T18, casos 3 y 7, y T20, fallo de escritura |
+  | RNF-03, RNF-04 | Semántica, temas, escala, foco e idioma en el recorrido de KoraApp | T18, casos 1 a 7 |
+  | RNF-06 | Verificaciones de host, revisión de alcance y regeneración reproducible | APK Android instalado y ejecutado en T18 y T20 |
+
+  **Clarificaciones.** Se comprobaron los siete acuerdos sobre campos y límites, fechas admitidas, duplicados, cumplimiento manual, orden de previsiones, accesos e identificación y tratamiento de filas ilegibles. La tabla anterior vincula cada acuerdo con sus pruebas y con la evidencia Android correspondiente.
+
+  **Criterios de finalización.**
+
+  1. Operaciones offline, ambos accesos y persistencia tras reapertura verificados en el recorrido integrado y en T18.
+  2. Límites, fechas civiles, nacimiento y coincidencias verificados en host. La fecha inválida y el duplicado se comprobaron también en T18.
+  3. Orden de previsiones y continuidad verificados en reglas, repositorio y pantallas. La distinción de fechas, la cancelación, el vínculo y la restauración se comprobaron en T18.
+  4. Espera, vacío, fallos, aislamiento y recuperación verificados en host. La interrupción y reapertura se comprobaron en T18. T20 complementó la evidencia Android con fallos controlados.
+  5. TalkBack, ordinales, texto máximo, español con Android en inglés y ambos temas confirmados en T18.
+
+  **Evidencia Android complementaria.** Revisión `d0cfdc6`, Medium Phone x86_64, Android 17 (API 37), APK de depuración en modo avión. Se usó una instalación nueva con tres fichas ficticias y automatización de la interfaz mediante ADB.
+
+  - **RF-02.** Una ficha sin aplicaciones mostró el historial vacío confirmado.
+  - **RF-12.** Una fecha civil imposible junto a una aplicación legible mostró el aviso y permitió abrir el alta. Una ficha con todas sus entradas ilegibles mantuvo el registro bloqueado tras pulsar «Reintentar». Las filas originales permanecieron en SQLite.
+  - **RF-13.** Un trigger de SQLite rechazó el alta con la observación de prueba «Bloquear». La pantalla mostró «No se guardó la vacuna» y conservó los valores del formulario. Tras corregir la observación se guardó una sola aplicación. La consulta directa confirmó que se conservaron la previsión original, ambas filas ilegibles y el aislamiento entre fichas.
+
+  **Verificaciones de cierre.** `dart run build_runner build` y `flutter gen-l10n` sin diferencias de código versionado. Formato sin cambios en 82 archivos, análisis sin incidencias y 241 pruebas aprobadas. Los dos tests de migración emitieron avisos de Drift al abrir conexiones múltiples en escenarios de bloqueo y reintento. Se revisaron el alcance, el árbol de trabajo y la ausencia de archivos de credenciales en los commits auditados.
 
 ## 5. Trazabilidad
 
