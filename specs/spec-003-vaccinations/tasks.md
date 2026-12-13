@@ -86,7 +86,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Solo una confirmación vigente completa la previsión. Un aborto deja intactas ambas tablas y el reintento persiste una sola aplicación. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): save vaccinations and confirmed completions atomically [SPEC-003]`.
 
-- [ ] **T07 — Editar aplicaciones sin perder relaciones válidas** · 45 min · [RF-03] [RF-04] [RF-05] [RF-09] [RF-12] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-05]
+- [x] **T07 — Editar aplicaciones sin perder relaciones válidas** · 45 min · [RF-03] [RF-04] [RF-05] [RF-09] [RF-12] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-05]
 
   **Depende de.** T06.
 

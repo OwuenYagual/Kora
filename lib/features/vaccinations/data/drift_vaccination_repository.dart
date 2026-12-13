@@ -51,6 +51,7 @@ class DriftVaccinationRepository implements VaccinationRepository {
     VaccinationDraft draft, [
     VaccinationDecisions decisions = const VaccinationDecisions(),
   ]) => _write(petId, (db, snapshot, birthDate) async {
+    if (decisions.hasUnlinkApproval) return const VaccinationConflict();
     final validation = _validateDraft(draft, birthDate);
     if (validation case VaccinationDraftErrors errors) {
       return VaccinationInvalid(errors);
@@ -119,6 +120,164 @@ class DriftVaccinationRepository implements VaccinationRepository {
     return VaccinationSaved(saved.id);
   });
 
+  @override
+  Future<VaccinationWriteResult> update(
+    int petId,
+    Vaccination original,
+    VaccinationDraft draft, [
+    VaccinationDecisions decisions = const VaccinationDecisions(),
+  ]) =>
+      _withOriginal(petId, original, (db, snapshot, birthDate, current) async {
+        if (decisions.hasForecastAnswer) return const VaccinationConflict();
+        final validation = _validateDraft(draft, birthDate);
+        if (validation case VaccinationDraftErrors errors) {
+          return VaccinationInvalid(errors);
+        }
+        final input = validation as ValidatedVaccinationDraft;
+        final attempt = _attempt(petId, draft, id: current.id);
+        final duplicates = vaccinationDuplicates(
+          snapshot,
+          name: input.name,
+          appliedOn: input.appliedOn,
+          excludingId: current.id,
+        );
+        final duplicateQuestion = duplicates.isEmpty
+            ? null
+            : VaccinationDuplicateQuestion(attempt, snapshot, duplicates);
+        if (duplicateQuestion != null &&
+            !decisions.approvesDuplicates(duplicateQuestion)) {
+          return duplicateQuestion;
+        }
+
+        final replacement = Vaccination(
+          id: current.id,
+          petId: petId,
+          name: input.name,
+          appliedOn: input.appliedOn,
+          nextDueOn: input.nextDueOn,
+          notes: input.notes,
+        );
+        final links = vaccinationLinksToRemove(
+          snapshot,
+          current.id,
+          replacement: replacement,
+        );
+        final duplicateExpired =
+            duplicateQuestion == null && decisions.hasDuplicateApproval;
+        if (links.isNotEmpty) {
+          final question = VaccinationUnlinkQuestion(
+            attempt,
+            _linkEffects(snapshot, links, current.id, replacement: replacement),
+            snapshot.unreadableCount,
+            duplicateQuestion,
+          );
+          if (duplicateExpired || !decisions.approvesUnlink(question))
+            return question;
+          await _removeLinks(db, links);
+        } else if (duplicateExpired || decisions.hasUnlinkApproval) {
+          return const VaccinationConflict();
+        }
+
+        final affected =
+            await (db.update(db.vaccinations)..where(
+                  (row) => row.petId.equals(petId) & row.id.equals(current.id),
+                ))
+                .write(
+                  VaccinationsCompanion(
+                    name: Value(input.name),
+                    appliedOn: Value(input.appliedOn),
+                    nextDueOn: Value(input.nextDueOn),
+                    notes: Value(input.notes),
+                  ),
+                );
+        _requireOneChange(affected);
+        return VaccinationSaved(current.id);
+      });
+
+  Future<VaccinationWriteResult> _withOriginal(
+    int petId,
+    Vaccination original,
+    Future<VaccinationWriteResult> Function(
+      AppDatabase,
+      VaccinationSnapshot,
+      String?,
+      Vaccination,
+    )
+    perform,
+  ) {
+    if (original.petId != petId) {
+      return Future.value(const VaccinationMissing());
+    }
+    return _write(petId, (db, snapshot, birthDate) async {
+      final current = snapshot.history
+          .where((entry) => entry.id == original.id)
+          .firstOrNull;
+      if (current == null) {
+        final existing = await db
+            .customSelect(
+              'SELECT 1 FROM vaccinations WHERE pet_id = ? AND id = ?',
+              variables: [
+                Variable.withInt(petId),
+                Variable.withInt(original.id),
+              ],
+            )
+            .getSingleOrNull();
+        return existing == null
+            ? const VaccinationMissing()
+            : const VaccinationReadBlocked();
+      }
+      if (!sameVaccinationVersion(original, current)) {
+        return VaccinationConflict(current);
+      }
+      return perform(db, snapshot, birthDate, current);
+    });
+  }
+
+  List<VaccinationLinkEffect> _linkEffects(
+    VaccinationSnapshot snapshot,
+    Iterable<VaccinationCompletion> links,
+    int editedId, {
+    required Vaccination replacement,
+  }) {
+    final byId = {for (final entry in snapshot.history) entry.id: entry};
+    return [
+      for (final link in links)
+        VaccinationLinkEffect(
+          source: byId[link.sourceId]!,
+          actual: byId[link.actualId]!,
+          restoredDueOn: link.sourceId == editedId
+              ? replacement.nextDueOn
+              : byId[link.sourceId]!.nextDueOn,
+          remainingActualOn: link.actualId == editedId
+              ? replacement.appliedOn
+              : byId[link.actualId]!.appliedOn,
+        ),
+    ];
+  }
+
+  Future<void> _removeLinks(
+    AppDatabase db,
+    Iterable<VaccinationCompletion> links,
+  ) async {
+    for (final link in links) {
+      final affected =
+          await (db.delete(db.vaccinationCompletions)..where(
+                (row) =>
+                    row.petId.equals(link.petId) &
+                    row.sourceId.equals(link.sourceId) &
+                    row.actualId.equals(link.actualId),
+              ))
+              .go();
+      _requireOneChange(affected);
+    }
+  }
+
+  void _requireOneChange(int affected) {
+    if (affected != 1) {
+      throw StateError('Expected one affected vaccination row, got $affected');
+    }
+  }
+
   Future<VaccinationWriteResult> _write(
     int petId,
     Future<VaccinationWriteResult> Function(
@@ -175,9 +334,9 @@ class DriftVaccinationRepository implements VaccinationRepository {
     birthDate: birthDate,
   );
 
-  VaccinationAttempt _attempt(int petId, VaccinationDraft draft) => (
+  VaccinationAttempt _attempt(int petId, VaccinationDraft draft, {int? id}) => (
     petId: petId,
-    id: null,
+    id: id,
     draft: (draft.name, draft.appliedOn, draft.nextDueOn, draft.notes),
   );
 

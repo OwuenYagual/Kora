@@ -356,6 +356,176 @@ void main() {
     ]);
   });
 
+  Future<Vaccination> entry(int id) async =>
+      (await repository.watchHistory(1).first).history.singleWhere(
+        (entry) => entry.id == id,
+      );
+
+  Future<void> seedChain() => db.customStatement("""
+    INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on, notes)
+    VALUES
+      (1, 1, 'Triple', '2024-01-01', '2024-02-01', NULL),
+      (2, 1, 'Triple', '2024-02-01', '2024-03-15', 'Nota'),
+      (3, 1, 'Triple', '2024-03-01', NULL, NULL);
+    INSERT INTO vaccination_completions (pet_id, source_id, actual_id)
+    VALUES (1, 1, 2), (1, 2, 3)
+    """);
+
+  test(
+    'edits both dates and clears notes without inserting or linking a dose',
+    () async {
+      await db.customStatement("""
+      INSERT INTO vaccinations (id, pet_id, name, applied_on, next_due_on, notes)
+      VALUES (1, 1, 'Triple', '2024-01-01', '2024-02-01', 'Nota'),
+             (2, 1, 'Triple', '2024-06-01', NULL, NULL)
+      """);
+      final original = await entry(1);
+      const revised = VaccinationDraft(
+        name: 'Triple',
+        appliedOn: '2024-06-01',
+        nextDueOn: '2024-07-01',
+        notes: ' ',
+      );
+      final duplicate = await repository.update(
+        1,
+        original,
+        revised,
+      ) as VaccinationDuplicateQuestion;
+      expect(ids(duplicate.entries), [2]);
+      final saved = await repository.update(
+        1,
+        original,
+        revised,
+        duplicate.approve(),
+      ) as VaccinationSaved;
+      expect(saved.id, 1);
+      final raw = await rows('vaccinations');
+      expect(raw.length, 2);
+      expect(raw.first['applied_on'], '2024-06-01');
+      expect(raw.first['next_due_on'], '2024-07-01');
+      expect(raw.first['notes'], isNull);
+      expect(await rows('vaccination_completions'), isEmpty);
+
+      expect(
+        await repository.update(1, original, revised),
+        isA<VaccinationConflict>(),
+      );
+      expect(
+        await repository.update(2, original, revised),
+        isA<VaccinationMissing>(),
+      );
+      final current = await entry(1);
+      await db.customUpdate(
+        'DELETE FROM vaccinations WHERE id = 1',
+        updates: {db.vaccinations},
+      );
+      expect(
+        await repository.update(1, current, revised),
+        isA<VaccinationMissing>(),
+      );
+    },
+  );
+
+  test(
+    'a compatible change keeps both links and updates the actual date',
+    () async {
+      await seedChain();
+      final original = await entry(2);
+      const revised = VaccinationDraft(
+        name: ' triple ',
+        appliedOn: '2024-02-03',
+        nextDueOn: '2024-03-15',
+      );
+      final result = await repository.update(1, original, revised);
+      expect(result, isA<VaccinationSaved>());
+      expect((await rows('vaccination_completions')).length, 2);
+      final current = await entry(2);
+      expect(current.appliedOn, '2024-02-03');
+      expect(current.notes, isNull);
+    },
+  );
+
+  test(
+    'confirms the two effects together and expires changed context',
+    () async {
+      await seedChain();
+      final original = await entry(2);
+      const revised = VaccinationDraft(name: 'Rabia', appliedOn: '2024-02-01');
+      final before = await rows('vaccinations');
+      final links = await rows('vaccination_completions');
+      final question = await repository.update(
+        1,
+        original,
+        revised,
+      ) as VaccinationUnlinkQuestion;
+      expect(
+        question.effects
+            .map((effect) => (effect.source.id, effect.actual.id))
+            .toSet(),
+        {(1, 2), (2, 3)},
+      );
+      expect(
+        question.effects
+            .singleWhere((effect) => effect.source.id == 1)
+            .restoredDueOn,
+        '2024-02-01',
+      );
+      expect(
+        question.effects
+            .singleWhere((effect) => effect.source.id == 2)
+            .restoredDueOn,
+        isNull,
+      );
+      // Closing the question without answering has no database effects.
+      expect(await rows('vaccinations'), before);
+      expect(await rows('vaccination_completions'), links);
+      await db.customStatement(
+        "UPDATE vaccinations SET notes = 'updated' WHERE id = 3",
+      );
+      final fresh = await repository.update(
+        1,
+        original,
+        revised,
+        question.confirm(),
+      ) as VaccinationUnlinkQuestion;
+      expect((await rows('vaccination_completions')).length, 2);
+      expect(
+        await repository.update(1, original, revised, fresh.confirm()),
+        isA<VaccinationSaved>(),
+      );
+      final history = await repository.watchHistory(1).first;
+      expect(ids(history.upcoming), [1]);
+      expect(ids(history.history), [3, 2, 1]);
+      expect(history.completions, isEmpty);
+    },
+  );
+
+  test(
+    'a rejected edit restores removed links and leaves the original intact',
+    () async {
+      await seedChain();
+      final original = await entry(2);
+      const revised = VaccinationDraft(name: 'Rabia', appliedOn: '2024-02-02');
+      final question = await repository.update(
+        1,
+        original,
+        revised,
+      ) as VaccinationUnlinkQuestion;
+      final before = await rows('vaccinations');
+      final links = await rows('vaccination_completions');
+      await db.customStatement("""
+      CREATE TRIGGER ignore_edit BEFORE UPDATE ON vaccinations WHEN OLD.id = 2
+      BEGIN SELECT RAISE(IGNORE); END
+      """);
+      expect(
+        await repository.update(1, original, revised, question.confirm()),
+        isA<VaccinationStorageFailure>(),
+      );
+      expect(await rows('vaccinations'), before);
+      expect(await rows('vaccination_completions'), links);
+    },
+  );
+
   test('delivers a real query failure as a stream error', () async {
     await db.customStatement('DROP TABLE vaccination_completions');
     await expectLater(

@@ -11,6 +11,13 @@ abstract interface class VaccinationRepository {
     VaccinationDraft draft, [
     VaccinationDecisions decisions = const VaccinationDecisions(),
   ]);
+
+  Future<VaccinationWriteResult> update(
+    int petId,
+    Vaccination original,
+    VaccinationDraft draft, [
+    VaccinationDecisions decisions = const VaccinationDecisions(),
+  ]);
 }
 
 sealed class VaccinationWriteResult {
@@ -30,7 +37,9 @@ final class VaccinationInvalid extends VaccinationWriteResult {
 }
 
 final class VaccinationConflict extends VaccinationWriteResult {
-  const VaccinationConflict();
+  const VaccinationConflict([this.current]);
+
+  final Vaccination? current;
 }
 
 final class VaccinationMissing extends VaccinationWriteResult {
@@ -79,7 +88,7 @@ sealed class VaccinationEntriesQuestion extends VaccinationQuestion {
       return false;
     }
     for (final (index, entry) in entries.indexed) {
-      if (_version(entry) != _version(other.entries[index]) ||
+      if (!sameVaccinationVersion(entry, other.entries[index]) ||
           ordinalById[entry.id] != other.ordinalById[entry.id]) {
         return false;
       }
@@ -119,23 +128,79 @@ final class VaccinationForecastQuestion extends VaccinationEntriesQuestion {
   );
 }
 
+class VaccinationLinkEffect {
+  const VaccinationLinkEffect({
+    required this.source,
+    required this.actual,
+    required this.restoredDueOn,
+    required this.remainingActualOn,
+  });
+
+  final Vaccination source;
+  final Vaccination actual;
+  final String? restoredDueOn;
+  final String? remainingActualOn;
+
+  Object get _version => (
+    _entryVersion(source),
+    _entryVersion(actual),
+    restoredDueOn,
+    remainingActualOn,
+  );
+}
+
+final class VaccinationUnlinkQuestion extends VaccinationQuestion {
+  VaccinationUnlinkQuestion(
+    this.attempt,
+    Iterable<VaccinationLinkEffect> effects,
+    this.unreadableCount,
+    this._duplicate,
+  ) : effects = List.unmodifiable(effects);
+
+  final VaccinationAttempt attempt;
+  final List<VaccinationLinkEffect> effects;
+  final int unreadableCount;
+  final VaccinationDuplicateQuestion? _duplicate;
+
+  VaccinationDecisions confirm() =>
+      VaccinationDecisions._(duplicate: _duplicate, unlink: this);
+
+  bool _matches(VaccinationUnlinkQuestion other) =>
+      attempt == other.attempt &&
+      unreadableCount == other.unreadableCount &&
+      effects.length == other.effects.length &&
+      effects.indexed.every(
+        (indexed) => indexed.$2._version == other.effects[indexed.$1]._version,
+      );
+}
+
 class VaccinationDecisions {
-  const VaccinationDecisions() : _duplicate = null, _forecast = null;
+  const VaccinationDecisions()
+    : _duplicate = null,
+      _forecast = null,
+      _unlink = null;
 
   const VaccinationDecisions._({
     VaccinationDuplicateQuestion? duplicate,
     ({VaccinationForecastQuestion question, int? sourceId})? forecast,
+    VaccinationUnlinkQuestion? unlink,
   }) : _duplicate = duplicate,
-       _forecast = forecast;
+       _forecast = forecast,
+       _unlink = unlink;
 
   final VaccinationDuplicateQuestion? _duplicate;
   final ({VaccinationForecastQuestion question, int? sourceId})? _forecast;
+  final VaccinationUnlinkQuestion? _unlink;
 
   bool get hasDuplicateApproval => _duplicate != null;
   bool get hasForecastAnswer => _forecast != null;
+  bool get hasUnlinkApproval => _unlink != null;
 
   bool approvesDuplicates(VaccinationDuplicateQuestion question) =>
       _duplicate?._matches(question) ?? false;
+
+  bool approvesUnlink(VaccinationUnlinkQuestion question) =>
+      _unlink?._matches(question) ?? false;
 
   /// A null answer means unanswered or expired. An answer with a null source
   /// means the person explicitly chose to continue without a link.
@@ -147,7 +212,10 @@ class VaccinationDecisions {
   }
 }
 
-Object _version(Vaccination entry) => (
+bool sameVaccinationVersion(Vaccination first, Vaccination second) =>
+    _entryVersion(first) == _entryVersion(second);
+
+Object _entryVersion(Vaccination entry) => (
   entry.petId,
   entry.id,
   entry.name,
