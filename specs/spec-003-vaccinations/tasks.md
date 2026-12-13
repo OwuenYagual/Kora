@@ -148,7 +148,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 ## 3. Interfaz e integración
 
-- [ ] **T12 — Presentar el historial y la identidad accesible** · 40 min · [RF-02] [RF-07] [RF-12] [RF-18] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T12 — Presentar el historial y la identidad accesible** · 40 min · [RF-02] [RF-07] [RF-12] [RF-18] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T01 y T09.
 
