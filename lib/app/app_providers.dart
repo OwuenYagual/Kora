@@ -10,6 +10,8 @@ import '../features/pets/domain/pet_photo_source.dart';
 import '../features/pets/domain/pet_repository.dart';
 import '../features/startup/data/drift_storage_access.dart';
 import '../features/startup/domain/storage_access.dart';
+import '../features/vaccinations/data/drift_vaccination_repository.dart';
+import '../features/vaccinations/domain/vaccination_repository.dart';
 
 final databaseSessionProvider = Provider<DatabaseSession>((ref) {
   final session = DatabaseSession();
@@ -36,4 +38,12 @@ final petRepositoryProvider = Provider<PetRepository>((ref) {
 
 final petPhotoSourceProvider = Provider<PetPhotoSource>((ref) {
   return const PlatformPetPhotoSource();
+});
+
+final vaccinationRepositoryProvider = Provider<VaccinationRepository>((ref) {
+  return DriftVaccinationRepository(
+    ref.watch(databaseSessionProvider).open,
+    countGraphemes: (text) => text.characters.length,
+    localToday: DateTime.now,
+  );
 });

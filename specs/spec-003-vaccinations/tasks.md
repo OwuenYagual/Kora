@@ -110,7 +110,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** La previsión original reaparece una sola vez si corresponde. Un fallo recupera todos los vínculos y el registro original. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): delete vaccinations and restore outstanding doses [SPEC-003]`.
 
-- [ ] **T09 — Compartir consultas reactivas por mascota** · 35 min · [RF-02] [RF-07] [RF-08] [RF-12] [RF-17] [RF-18] [RNF-02] [RNF-05]
+- [x] **T09 — Compartir consultas reactivas por mascota** · 35 min · [RF-02] [RF-07] [RF-08] [RF-12] [RF-17] [RF-18] [RNF-02] [RNF-05]
 
   **Depende de.** T08.
 
