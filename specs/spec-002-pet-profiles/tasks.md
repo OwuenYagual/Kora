@@ -136,7 +136,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** Los widgets son comprobables en rutas de prueba, con textos en español, objetivos táctiles de 48 × 48 y contenido alcanzable con texto máximo. Ejecutar el cierre común con generación de código y localizaciones y registrar el commit atómico.
 
-- [ ] **T10 — Conectar las rutas de alta, ficha y edición** · 40 min · [RF-01] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RNF-03] [RNF-04]
+- [x] **T10 — Conectar las rutas de alta, ficha y edición** · 40 min · [RF-01] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RNF-03] [RNF-04]
 
   **Depende de.** T06, T08 y T09.
 

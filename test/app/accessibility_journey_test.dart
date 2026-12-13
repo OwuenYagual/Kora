@@ -156,7 +156,8 @@ void main() {
       await _tapButton(tester, 'Reintentar');
       await tester.pumpAndSettle();
       await _expectMessage(tester, empty, brightness);
-      await _tapButton(tester, 'Abrir Ajustes');
+      expect(find.bySemanticsLabel('Registrar mascota'), findsOneWidget);
+      await _tap(tester, _tab('Ajustes'));
       _expectTabs(tester, 'Ajustes');
       const warning =
           'No se pudo recuperar tu elección. Kora está usando la apariencia del dispositivo';

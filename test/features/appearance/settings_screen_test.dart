@@ -67,7 +67,7 @@ void main() {
 
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Abrir Ajustes'));
+    await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
     expect(find.text(_appearance), findsOneWidget);
     _expectSelection(tester, _light);
@@ -131,7 +131,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Abrir Ajustes'));
+    await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
     _expectSelection(tester, _dark);
     expect(_brightness(tester), Brightness.dark);
@@ -158,7 +158,7 @@ void main() {
 
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Abrir Ajustes'));
+      await tester.tap(find.text('Ajustes'));
       await tester.pumpAndSettle();
       _expectSelection(tester, _system);
       expect(find.text(_readWarning), findsOneWidget);

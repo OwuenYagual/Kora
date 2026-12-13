@@ -43,6 +43,74 @@ void main() {
     child: const KoraApp(),
   );
 
+  testWidgets('registration saves from empty Home and discards from list', (
+    tester,
+  ) async {
+    final access = _PendingStorage()
+      ..result.complete(StorageAccessResult.confirmed);
+    await tester.pumpWidget(appWith(access));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Registrar mascota');
+    _expectRoute(tester, '/pets/new');
+    await tester.enterText(find.byType(EditableText).first, 'Luna');
+    await tester.pump();
+    final species = find.text('Elige la especie');
+    await tester.ensureVisible(species);
+    await tester.tapAt(tester.getCenter(species));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Gato');
+    await _tap(tester, 'Guardar');
+    _expectSelected(tester, 'Inicio', selected: true);
+    expect(find.text('Luna'), findsOneWidget);
+
+    await _tap(tester, 'Registrar mascota');
+    _expectRoute(tester, '/pets/new');
+    await tester.enterText(find.byType(EditableText).first, 'Sol');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await _tap(tester, 'Descartar cambios');
+    _expectSelected(tester, 'Inicio', selected: true);
+    expect(find.text('Sol'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(Duration.zero);
+  });
+
+  testWidgets(
+    'editing by ID returns to the same live detail on discard and save',
+    (tester) async {
+      await database.customStatement(
+        "INSERT INTO pets (id, name, species) VALUES (42, 'Luna', 'cat')",
+      );
+      final access = _PendingStorage()
+        ..result.complete(StorageAccessResult.confirmed);
+      await tester.pumpWidget(appWith(access));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Luna');
+      _expectRoute(tester, '/pets/42');
+      final detail = tester.element(find.byType(SectionLayout));
+      for (final save in [false, true]) {
+        await _tap(tester, 'Editar mascota');
+        _expectRoute(tester, '/pets/42/edit');
+        await tester.enterText(find.byType(EditableText).first, 'Sol');
+        await tester.pump();
+        if (!save) {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        }
+        await _tap(tester, save ? 'Guardar' : 'Descartar cambios');
+        expect(tester.element(find.byType(SectionLayout)), same(detail));
+        expect(find.text(save ? 'Sol' : 'Luna'), findsOneWidget);
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      _expectSelected(tester, 'Inicio', selected: true);
+      expect(find.text('Sol'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+    },
+  );
+
   testWidgets('confirmed access opens Home with two localized destinations', (
     tester,
   ) async {
@@ -165,6 +233,23 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(Duration.zero);
     },
+  );
+}
+
+Future<void> _tap(WidgetTester tester, String label) async {
+  final target = find.text(label).last;
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+void _expectRoute(WidgetTester tester, String name) {
+  expect(_destination('Inicio'), findsNothing);
+  expect(_destination('Ajustes'), findsNothing);
+  expect(
+    ModalRoute.of(tester.element(find.byType(SectionLayout)))!.settings.name,
+    name,
   );
 }
 

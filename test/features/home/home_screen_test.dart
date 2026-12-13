@@ -21,7 +21,7 @@ const _empty = 'Aún no tienes mascotas registradas';
 const _failed = 'No se pudo consultar la lista de mascotas';
 const _oneUnreadable = 'No se pudo abrir 1 ficha';
 const _twoUnreadable = 'No se pudieron abrir 2 fichas';
-const _openSettings = 'Abrir Ajustes';
+const _register = 'Registrar mascota';
 const _retry = 'Reintentar';
 
 void main() {
@@ -100,7 +100,10 @@ void main() {
       final label = 'Luna, Gato, $ordinal';
       final row = find.bySemanticsLabel(label);
       expect(row, findsOneWidget);
-      expect(tester.getSemantics(row), isSemantics(label: label));
+      expect(
+        tester.getSemantics(row),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
     }
     expect(
       tester.getTopLeft(find.text('Bruno')).dy,
@@ -174,9 +177,7 @@ void main() {
     await closeList(tester);
   });
 
-  testWidgets('an empty query enables Open Settings in Spanish', (
-    tester,
-  ) async {
+  testWidgets('an empty query enables registration in Spanish', (tester) async {
     final platform = tester.platformDispatcher;
     platform.localesTestValue = const [Locale('en', 'US')];
     addTearDown(platform.clearLocalesTestValue);
@@ -189,7 +190,7 @@ void main() {
     expect(queries, hasLength(1));
     expect(find.text(_loading), findsOneWidget);
     expect(find.text(_empty), findsNothing);
-    expect(find.text(_openSettings), findsNothing);
+    expect(find.text(_register), findsNothing);
     expect(find.text(_retry), findsNothing);
 
     queries.single.complete();
@@ -198,11 +199,12 @@ void main() {
     expect(find.text(_loading), findsNothing);
     expect(find.text(_failed), findsNothing);
     expect(
-      tester.getSemantics(find.bySemanticsLabel(_openSettings)),
-      isSemantics(label: _openSettings, isButton: true, hasTapAction: true),
+      tester.getSemantics(find.bySemanticsLabel(_register)),
+      isSemantics(label: _register, isButton: true, hasTapAction: true),
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, _openSettings));
+    expect(find.byType(FilledButton), findsOneWidget);
+    await tester.tap(_tab('Ajustes'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(SectionLayout, 'Ajustes'), findsOneWidget);
     expect(find.text(_empty), findsNothing);
@@ -231,7 +233,7 @@ void main() {
       final retry = find.widgetWithText(FilledButton, _retry);
       expect(find.text(_failed), findsOneWidget);
       expect(find.text(_empty), findsNothing);
-      expect(find.text(_openSettings), findsNothing);
+      expect(find.text(_register), findsNothing);
       expect(retry, findsOneWidget);
       expect(
         tester.getSemantics(find.bySemanticsLabel(_failed)),
@@ -280,7 +282,7 @@ void main() {
       await tester.tap(_tab('Inicio'));
       await tester.pumpAndSettle();
       expect(find.text(_empty), findsOneWidget);
-      expect(find.text(_openSettings), findsOneWidget);
+      expect(find.text(_register), findsOneWidget);
       expect(find.text(_failed), findsNothing);
       expect(retry, findsNothing);
       expect(queries, hasLength(3));

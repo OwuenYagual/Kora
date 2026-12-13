@@ -9,9 +9,14 @@ import '../../pets/domain/pet_repository.dart';
 import 'home_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, required this.onOpenSettings});
+  const HomeScreen({
+    super.key,
+    required this.onRegister,
+    required this.onOpenPet,
+  });
 
-  final VoidCallback onOpenSettings;
+  final VoidCallback onRegister;
+  final ValueChanged<int> onOpenPet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,8 +45,8 @@ class HomeScreen extends ConsumerWidget {
                 kind: StatusKind.information,
                 message: messages.homeEmpty,
                 action: StatusAction(
-                  label: messages.openSettings,
-                  onPressed: onOpenSettings,
+                  label: messages.petRegister,
+                  onPressed: onRegister,
                 ),
               );
             }
@@ -57,8 +62,17 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   if (snapshot.entries.isNotEmpty) const SizedBox(height: 16),
                 ],
+                FilledButton(
+                  onPressed: onRegister,
+                  child: Text(messages.petRegister),
+                ),
+                const SizedBox(height: DesignTokens.space8),
                 for (final entry in snapshot.entries)
-                  _PetRow(key: ValueKey(entry.summary.id), entry: entry),
+                  _PetRow(
+                    key: ValueKey(entry.summary.id),
+                    entry: entry,
+                    onTap: () => onOpenPet(entry.summary.id),
+                  ),
               ],
             );
           },
@@ -67,9 +81,10 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _PetRow extends StatelessWidget {
-  const _PetRow({super.key, required this.entry});
+  const _PetRow({super.key, required this.entry, required this.onTap});
 
   final PetListEntry entry;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -93,38 +108,44 @@ class _PetRow extends StatelessWidget {
     return Semantics(
       container: true,
       label: messages.petRowLabel(summary.name, description),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              SizedBox.square(
-                dimension: DesignTokens.minimumTapTarget,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ColoredBox(
-                    color: theme.colorScheme.secondaryContainer,
-                    child: thumbnail == null
-                        ? placeholder
-                        : Image.memory(
-                            thumbnail,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => placeholder,
-                          ),
+      button: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        excludeFromSemantics: true,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: DesignTokens.minimumTapTarget,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ColoredBox(
+                      color: theme.colorScheme.secondaryContainer,
+                      child: thumbnail == null
+                          ? placeholder
+                          : Image.memory(
+                              thumbnail,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => placeholder,
+                            ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(summary.name, style: theme.textTheme.titleMedium),
-                    Text(description, style: theme.textTheme.bodyLarge),
-                  ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(summary.name, style: theme.textTheme.titleMedium),
+                      Text(description, style: theme.textTheme.bodyLarge),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

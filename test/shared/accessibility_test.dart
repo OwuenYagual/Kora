@@ -31,10 +31,7 @@ void main() {
           (messages) => StatusPanel(
             kind: StatusKind.information,
             message: messages.homeEmpty,
-            action: StatusAction(
-              label: messages.openSettings,
-              onPressed: () {},
-            ),
+            action: StatusAction(label: messages.petRegister, onPressed: () {}),
           ),
         ),
       );
@@ -42,7 +39,7 @@ void main() {
       expect(find.byIcon(Icons.error_outline), findsNothing);
       expect(find.text('Aún no tienes mascotas registradas'), findsOneWidget);
       expect(
-        find.widgetWithText(FilledButton, 'Abrir Ajustes'),
+        find.widgetWithText(FilledButton, 'Registrar mascota'),
         findsOneWidget,
       );
 
@@ -162,7 +159,7 @@ void main() {
       tester.view.padding = const FakeViewPadding(top: 20, bottom: 24, left: 8);
       addTearDown(tester.view.reset);
       var retries = 0;
-      var settings = 0;
+      var registrations = 0;
 
       await tester.pumpWidget(
         _host(
@@ -177,8 +174,8 @@ void main() {
               ),
             ),
             actions: FilledButton(
-              onPressed: () => settings++,
-              child: Text(messages.openSettings),
+              onPressed: () => registrations++,
+              child: Text(messages.petRegister),
             ),
           ),
           theme: KoraTheme.dark,
@@ -198,9 +195,12 @@ void main() {
       expect(error.overflow, isNull);
 
       final retry = find.widgetWithText(FilledButton, 'Reintentar');
-      final openSettings = find.widgetWithText(FilledButton, 'Abrir Ajustes');
-      for (final button in [retry, openSettings]) {
-        await tester.ensureVisible(button);
+      final petRegister = find.widgetWithText(
+        FilledButton,
+        'Registrar mascota',
+      );
+      for (final button in [retry, petRegister]) {
+        await Scrollable.ensureVisible(tester.element(button), alignment: 1);
         await tester.pumpAndSettle();
         final bounds = tester.getRect(button);
         expect(
@@ -212,7 +212,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(retries, 1);
-      expect(settings, 1);
+      expect(registrations, 1);
       expect(tester.takeException(), isNull);
     },
   );
