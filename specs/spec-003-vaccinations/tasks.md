@@ -122,7 +122,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Inicio no abre historiales por fila. Un reintento invalida solo la consulta afectada y un fallo total no habilita acciones sobre datos anteriores. Ejecutar `dart run build_runner build --delete-conflicting-outputs`, `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): share reactive vaccination queries by pet [SPEC-003]`.
 
-- [ ] **T10 — Controlar el formulario y las decisiones de guardado** · 40 min · [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-11] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-02]
+- [x] **T10 — Controlar el formulario y las decisiones de guardado** · 40 min · [RF-03] [RF-04] [RF-05] [RF-06] [RF-09] [RF-11] [RF-13] [RF-14] [RF-15] [RF-16] [RNF-02]
 
   **Depende de.** T09.
 
