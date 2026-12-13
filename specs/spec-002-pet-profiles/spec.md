@@ -40,7 +40,7 @@ Personas que cuidan de una o varias mascotas y quieren identificarlas por su nom
 
 - **RNF-01 · Autonomía y persistencia.** **Cuando** el dispositivo esté en modo avión, **Kora deberá** permitir registrar, consultar y editar mascotas, incluida una foto tomada con la cámara o disponible en el dispositivo. **Cuando** se cierre por completo y vuelva a abrir, **deberá** recuperar los últimos datos y la foto confirmados de cada ficha, incluso si el original ya no está en la galería.
 - **RNF-02 · Respuesta durante operaciones pendientes.** **Mientras** una lectura o un guardado siga pendiente, **Kora deberá** mostrar el estado correspondiente. Durante el guardado se mantendrá el formulario visible y las pulsaciones sucesivas sobre guardar producirán un único resultado.
-- **RNF-03 · Accesibilidad.** **Cuando** la persona use TalkBack o VoiceOver, **deberá** poder identificar cada campo, su obligatoriedad, los errores, la presencia de una foto, el ordinal visible de las mascotas con el mismo nombre y especie y las acciones disponibles. Con texto al máximo se podrán leer los mensajes y alcanzar todos los controles, mediante desplazamiento cuando sea necesario. Los objetivos táctiles medirán al menos 48 × 48 unidades lógicas.
+- **RNF-03 · Accesibilidad.** **Cuando** la persona use TalkBack en Android o VoiceOver en iOS (verificación diferida a Release v1.0), **deberá** poder identificar cada campo, su obligatoriedad, los errores, la presencia de una foto, el ordinal visible de las mascotas con el mismo nombre y especie y las acciones disponibles. Con texto al máximo se podrán leer los mensajes y alcanzar todos los controles, mediante desplazamiento cuando sea necesario. Los objetivos táctiles medirán al menos 48 × 48 unidades lógicas.
 - **RNF-04 · Idioma y coherencia visual.** **Cuando** Kora presente texto o anuncie un control, **deberá** hacerlo en español incluso con el dispositivo en otro idioma. Inicio, ficha y formulario respetarán la apariencia elegida en SPEC-001. Los errores se identificarán mediante texto y las selecciones tendrán una señal adicional al color.
 
 ## Casos límite
@@ -65,6 +65,8 @@ La eliminación, el archivo y la recuperación de perfiles. El historial sanitar
 
 ## Criterios de finalización
 
+Durante el desarrollo, estos criterios se verifican en host y, para la aceptación en dispositivo o emulador, únicamente en Android. La validación de iOS queda diferida a la estabilización previa a Release v1.0.
+
 1. En modo avión se completa el recorrido desde Inicio vacío hasta registrar, consultar y editar una mascota. Al reabrir Kora se recuperan los cambios confirmados.
 2. Se verifican el alta mínima, la especie «Otra», los datos inválidos y la independencia de dos fichas con el mismo nombre.
 3. Se comprueban la captura, elección, sustitución y retirada de una foto, además de la cancelación y la denegación de acceso.
@@ -85,3 +87,4 @@ Ninguna.
 | ¿Qué ocurre si una ficha resulta ilegible? | Inicio conserva el acceso a las fichas legibles y ofrece reintentar las afectadas. El aviso también se muestra si la única ficha es ilegible. |
 | ¿Cómo se sale de una ficha o un formulario? | Ambos se abren sin barra inferior. Volver desde un alta lleva a Inicio y desde una edición lleva a la ficha. Salir con cambios pendientes de enviar exige confirmar el descarte. |
 | ¿Se puede salir durante el guardado? | Se espera en el formulario. El éxito lleva al destino previsto y el fallo conserva el borrador para reintentar. |
+| ¿Qué plataforma determina el cierre actual? | Android con TalkBack. La integración nativa de fotos y la aceptación con VoiceOver en iOS quedan para la estabilización de Release v1.0. |

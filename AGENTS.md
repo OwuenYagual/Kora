@@ -4,7 +4,7 @@
 **Kora** es una aplicación móvil *Local-First* para el control sanitario y de higiene de mascotas (vacunas, medicamentos, tratamientos activos, desparasitaciones y baños). Stack técnico: **Flutter (Dart 3.x)**, **Riverpod**, **Drift (SQLite)** como fuente primaria de verdad en el dispositivo, **Supabase (PostgreSQL, Auth y Storage)** para respaldo y sincronización incremental, y **notificaciones locales nativas** (`flutter_local_notifications`).
 
 ## Comandos
-- **Ejecutar app:** `flutter run`
+- **Ejecutar app:** `flutter run -d <id_android>`
 - **Generación de código (Drift/Riverpod/Freezed):** `dart run build_runner build --delete-conflicting-outputs`
 - **Formato:** `dart format --output=none --set-exit-if-changed .`
 - **Análisis estático:** `dart analyze --fatal-infos`
@@ -34,7 +34,9 @@
   - Ejemplo: `feat(medications): schedule 14-day sliding window local notifications [SPEC-002]`
 - **Higiene de staging:** Prohibido añadir a *staging* archivos `.env`, claves privadas, bases de datos `.sqlite` de prueba, carpetas de build o estado local de agentes (logs, sesiones o sobrescrituras locales). Solo se versionan configuraciones declarativas compartidas del proyecto.
 
-## Al terminar cualquier tarea
+## Al terminar cualquier tarea o especificación
+Durante el desarrollo, las verificaciones técnicas obligatorias son las de host de los pasos 2 y 3 y, cuando corresponda, la compilación, ejecución y QA únicamente en Android (emulador o dispositivo). Diferir toda configuración nativa exclusiva de Apple y toda validación de iOS a la estabilización previa a Release v1.0. Mantener el código compartido compatible con ambas plataformas.
+
 1. Si se modificaron tablas de Drift, *providers* de Riverpod o modelos Freezed, ejecutar `dart run build_runner build --delete-conflicting-outputs`.
 2. Ejecutar `dart format --output=none --set-exit-if-changed .` y `dart analyze --fatal-infos`, verificando cero errores y cero advertencias.
 3. Ejecutar `flutter test --no-pub` y confirmar que toda la suite pasa en verde.

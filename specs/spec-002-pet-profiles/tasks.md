@@ -6,7 +6,9 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 **Cierre de cada tarea.** Escribir primero las pruebas automatizadas aplicables y comprobar el fallo que motiva el cambio. Para aceptación manual, preparar el recorrido y su resultado esperado antes de ejecutarlo. Usar SQLite real en persistencia, mediante `NativeDatabase.memory()` o archivos temporales en disco. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Si se modifican tablas o providers, ejecutar además `dart run build_runner build --delete-conflicting-outputs`. Si cambia el catálogo, ejecutar `flutter gen-l10n`. Revisar `git status --short` y marcar la casilla solo tras superar el cierre. Incluirla en el commit de la tarea con el formato `<tipo>(<feature>): <resumen imperativo en inglés> [SPEC-002]`.
 
-**Interfaz móvil.** Consultar la guía instalada en `.agents/skills/frontend-design/SKILL.md` al trabajar en las pantallas. Aplicar los tokens y componentes de SPEC-001 según el [plan aprobado](plan.md). Para las verificaciones físicas de iOS se requiere macOS con Xcode y un iPhone con cámara.
+**Interfaz móvil.** Consultar la guía instalada en `.agents/skills/frontend-design/SKILL.md` al trabajar en las pantallas. Aplicar los tokens y componentes de SPEC-001 según el [plan aprobado](plan.md).
+
+**Plataformas.** Además del cierre en host, solo se compila, ejecuta y valida en Android cuando corresponda. `[~]` significa **Diferida a Release v1.0**. T07 y T13 se retoman en la estabilización previa al release y no bloquean el cierre actual de la especificación.
 
 ## 1. Persistencia local
 
@@ -96,7 +98,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** Compila el destino Android y las pruebas de contrato quedan verdes. T12 registra la comprobación física de ambos métodos. Ejecutar el cierre común y registrar el commit atómico.
 
-- [ ] **T07 — Conectar cámara y selector nativos en iOS** · 50 min · [RF-04] [RF-05] [RNF-01] [RNF-04]
+- [~] **T07 — Conectar cámara y selector nativos en iOS** · 50 min · [RF-04] [RF-05] [RNF-01] [RNF-04]
 
   **Depende de.** T04 y acceso a macOS con Xcode para comprobar la compilación.
 
@@ -136,7 +138,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
 - [ ] **T10 — Conectar las rutas de alta, ficha y edición** · 40 min · [RF-01] [RF-06] [RF-07] [RF-08] [RF-09] [RF-10] [RNF-03] [RNF-04]
 
-  **Depende de.** T06 a T09.
+  **Depende de.** T06, T08 y T09.
 
   **Archivos.** Modificar `lib/app/navigation_shell.dart`, `lib/features/home/presentation/home_screen.dart`, `test/app/navigation_test.dart`, `test/features/home/home_screen_test.dart`, `test/features/appearance/settings_screen_test.dart`, `test/app/accessibility_journey_test.dart` y `test/shared/accessibility_test.dart`. Añadir el CTA a `lib/l10n/app_es.arb` si aún no existe y regenerar `lib/l10n/app_localizations.dart` y `lib/l10n/app_localizations_es.dart` cuando se modifique.
 
@@ -172,9 +174,9 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** Quedan registrados los resultados del dispositivo y pasa la suite de cierre. Ejecutar el cierre común y registrar el commit atómico.
 
-- [ ] **T13 — Validar el recorrido offline en iOS con VoiceOver** · 35 min · [RF-04] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
+- [~] **T13 — Validar el recorrido offline en iOS con VoiceOver** · 35 min · [RF-04] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
 
-  **Depende de.** T11, macOS con Xcode y un iPhone con cámara y VoiceOver. Independiente de la evidencia de T12.
+  **Depende de.** T07, T11, macOS con Xcode y un iPhone con cámara y VoiceOver. Independiente de la evidencia de T12.
 
   **Archivos.** Registrar la evidencia en esta tarea de `specs/spec-002-pet-profiles/tasks.md`. Usar la suite de T11 como comprobación automatizada previa.
 
@@ -193,16 +195,16 @@ Los identificadores de cada tarea permiten consultar sus requisitos y la tabla p
 | RF-01 | T01, T03, T08, T10, T11 |
 | RF-02 | T02, T03, T05, T09, T11 |
 | RF-03 | T02, T03, T05, T09, T11 |
-| RF-04 | T03, T04, T05, T06, T07, T09, T11, T12, T13 |
-| RF-05 | T02, T03, T04, T05, T06, T07, T09, T11, T12, T13 |
-| RF-06 | T03, T05, T09, T10, T11, T12, T13 |
-| RF-07 | T03, T08, T10, T11, T12, T13 |
+| RF-04 | T03, T04, T05, T06, T07 `[~]`, T09, T11, T12, T13 `[~]` |
+| RF-05 | T02, T03, T04, T05, T06, T07 `[~]`, T09, T11, T12, T13 `[~]` |
+| RF-06 | T03, T05, T09, T10, T11, T12, T13 `[~]` |
+| RF-07 | T03, T08, T10, T11, T12, T13 `[~]` |
 | RF-08 | T03, T09, T10, T11 |
-| RF-09 | T03, T05, T09, T10, T11, T12, T13 |
-| RF-10 | T02, T05, T09, T10, T11, T12, T13 |
+| RF-09 | T03, T05, T09, T10, T11, T12, T13 `[~]` |
+| RF-10 | T02, T05, T09, T10, T11, T12, T13 `[~]` |
 | RF-11 | T03, T05, T09, T11 |
 | RF-12 | T01, T03, T08, T09, T11 |
-| RNF-01 | T01, T03, T04, T06, T07, T11, T12, T13 |
-| RNF-02 | T05, T08, T09, T11, T12, T13 |
-| RNF-03 | T08, T09, T10, T11, T12, T13 |
-| RNF-04 | T07, T08, T09, T10, T11, T12, T13 |
+| RNF-01 | T01, T03, T04, T06, T07 `[~]`, T11, T12, T13 `[~]` |
+| RNF-02 | T05, T08, T09, T11, T12, T13 `[~]` |
+| RNF-03 | T08, T09, T10, T11, T12, T13 `[~]` |
+| RNF-04 | T07 `[~]`, T08, T09, T10, T11, T12, T13 `[~]` |

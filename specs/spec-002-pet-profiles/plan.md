@@ -4,19 +4,20 @@
 
 El perfil se confirma en una sola escritura local que incluye sus datos y su foto. Inicio y la ficha observan esa misma información. Si una ficha resulta ilegible, Inicio mantiene el acceso a las demás y permite reintentar.
 
-**Base de diseño.** Android e iOS, sobre `feat/spec-001-app-foundation-theme` en `9cd242200d3b40c3b5801656099a9d22e6eede24`. Esa revisión contiene la aplicación, el manifiesto de dependencias y las pruebas de SPEC-001. La rama documental de SPEC-002 aún carece de esa base Flutter. La referencia funcional son los 12 RF, los cuatro RNF y las seis clarificaciones de la [especificación aprobada](spec.md).
+**Base de diseño.** Dart/Flutter compatible con Android e iOS, sobre `feat/spec-001-app-foundation-theme` en `9cd242200d3b40c3b5801656099a9d22e6eede24`. Esa revisión contiene la aplicación, el manifiesto de dependencias y las pruebas de SPEC-001. La rama documental de SPEC-002 aún carece de esa base Flutter. La referencia funcional son los 12 RF, los cuatro RNF y las siete clarificaciones de la [especificación aprobada](spec.md).
 
 ## 1. Constitution Check
 
 | Artículo | Aplicación en SPEC-002 |
 |---|---|
-| 1 · Stack | Flutter, Riverpod y Drift con las dependencias directas de SPEC-001. Los SDK de Android e iOS proporcionan cámara y selector. |
+| 1 · Stack | Flutter, Riverpod y Drift con las dependencias directas de SPEC-001. Los SDK de Android e iOS (este último para Release v1.0) proporcionan cámara y selector. |
 | 2 · Especificación | El diseño se somete a revisión. Para implementar cada cambio se requerirá una tarea pendiente que lo cubra sobre la base Flutter de referencia. |
 | 3 · Capas | El dominio valida la ficha, el repositorio traduce filas y confirma escrituras, Riverpod publica estados y los widgets presentan resultados y emiten acciones. |
 | 4 · Persistencia | Alta, consulta, edición y foto funcionan en modo avión. El commit de SQLite confirma el resultado al usuario. Las cuentas y la sincronización remota pertenecen a entregas posteriores. |
 | 5 · Pruebas | Cada regla de dominio tiene una prueba. Las consultas y escrituras se ejecutan contra SQLite real. La migración y la reapertura se verifican en disco. |
 | 6 y 7 · Recordatorios y pautas médicas | El perfil identifica una mascota. Los recordatorios, tratamientos y cálculos clínicos quedan fuera del módulo. |
-| 8 · Idioma | Identificadores, SQL, pruebas y commits en inglés. Textos y semántica de Kora en español desde el catálogo existente. El motivo de acceso a la cámara que presenta iOS también se declara en español. |
+| 8 · Idioma | Identificadores, SQL, pruebas y commits en inglés. Textos y semántica de Kora en español desde el catálogo existente. El motivo de acceso a la cámara que presentará iOS en v1.0 también se declara en español. |
+| 9 · Plataformas | Solo Android para compilación, ejecución y QA móvil durante el desarrollo. Mantener el contrato Dart compartido y diferir la integración nativa y validación de iOS a la estabilización previa a Release v1.0. |
 
 ## 2. Arquitectura y archivos
 
@@ -32,7 +33,7 @@ Las rutas de cada celda se resuelven respecto del directorio de su fila. `core/s
 | `lib/app/` | Adaptar `app_providers.dart` y `navigation_shell.dart`. Conservar el arranque de `kora_app.dart`, el acceso a Ajustes y el navegador raíz. |
 | `lib/l10n/` | Ampliar `app_es.arb` y regenerar `app_localizations.dart` y `app_localizations_es.dart` con `flutter gen-l10n`. |
 | `android/app/src/main/` | Modificar `kotlin/com/example/kora/MainActivity.kt` y `AndroidManifest.xml`. Añadir `res/xml/pet_photo_paths.xml` para el temporal privado de captura. |
-| `ios/Runner/` | Modificar `AppDelegate.swift` para registrar y atender el canal en el motor implícito existente, e `Info.plist` para describir el uso de la cámara. |
+| `ios/Runner/` · **Diferido a Release v1.0 (T07)** | Modificar `AppDelegate.swift` para registrar y atender el canal en el motor implícito existente, e `Info.plist` para describir el uso de la cámara. |
 
 ## 3. Persistencia y migración
 
@@ -82,7 +83,7 @@ Ordenar con una clave de comparación española compartida por la lista y la agr
 **Contrato de imagen.** Canal `kora/pet_photo`, métodos `capture` y `pick`. Éxito devuelve `photoJpeg` y `thumbnailJpeg` como bytes, cancelación devuelve `null` y los errores usan códigos `permissionDenied`, `unavailable` o `unreadable`. Corregir la orientación, conservar las proporciones y generar JPEG de hasta 1600 píxeles de lado mayor y miniatura de hasta 160, sin ampliar. Decodificar a escala fuera del hilo de interfaz. Un archivo ilegible, una selección disponible solo en la nube que falle en modo avión o una denegación deja intacto el borrador. Hasta el commit, el archivo temporal y la vista previa no sustituyen la foto confirmada.
 
 - **Android.** Solicitar una imagen mediante el selector del sistema (`ACTION_OPEN_DOCUMENT`, `CATEGORY_OPENABLE`, `image/*`). Delegar la captura con `ACTION_IMAGE_CAPTURE` y `EXTRA_OUTPUT` a una URI temporal privada de `FileProvider`, con concesión temporal de lectura y escritura. El proveedor no se exporta y limita el acceso al subdirectorio de capturas. Leer el resultado elegido por el usuario con el permiso de la URI. Gestionar cancelación, ausencia de cámara y pérdida del resultado si se destruye el proceso. Liberar los temporales al terminar y depurar los abandonados al siguiente arranque. [Captura de imágenes en Android](https://developer.android.com/reference/android/provider/MediaStore)
-- **iOS.** Registrar el canal en `didInitializeImplicitFlutterEngine`. Presentar `PHPickerViewController` para una imagen y `UIImagePickerController` con cámara para captura desde la escena activa. Para el acceso a la cámara, declarar `NSCameraUsageDescription` con el texto «Kora usa la cámara para tomar la foto de tu mascota». El selector concede acceso a la imagen elegida sin permiso general de fototeca. Normalizar los bytes antes de devolverlos a Flutter. [Selector de fotos de Apple](https://developer.apple.com/documentation/PhotoKit/selecting-photos-and-videos-in-ios) · [Acceso a la cámara](https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media)
+- **iOS · Pendiente para Release v1.0 (T07).** Registrar el canal en `didInitializeImplicitFlutterEngine`. Presentar `PHPickerViewController` para una imagen y `UIImagePickerController` con cámara para captura desde la escena activa. Para el acceso a la cámara, declarar `NSCameraUsageDescription` con el texto «Kora usa la cámara para tomar la foto de tu mascota». El selector concede acceso a la imagen elegida sin permiso general de fototeca. Normalizar los bytes antes de devolverlos a Flutter. [Selector de fotos de Apple](https://developer.apple.com/documentation/PhotoKit/selecting-photos-and-videos-in-ios) · [Acceso a la cámara](https://developer.apple.com/documentation/avfoundation/requesting-authorization-to-capture-and-save-media)
 
 ## 5. Navegación e interfaz
 
@@ -120,7 +121,7 @@ Cada fila identifica los archivos futuros relativos al directorio indicado. Escr
 
 **Prueba de actualización en disco.** Crear un archivo temporal v1 a partir del SQL congelado, fijar `user_version = 1`, establecer un bit de sondeo válido y una preferencia con fecha conocida, cerrar y migrar con la conexión real. Verificar valores exactos, desaparición del marcador, cero perfiles y versión 2 tras cerrar y reabrir. Repetir con preferencia ausente y desconocida. Para comprobar la reversión, configurar el archivo de prueba con `journal_mode=DELETE` y `busy_timeout=0`. Mantener una transacción de lectura activa en una segunda conexión mientras la primera migra. El lector permite la escritura inicial, pero impide que el migrador adquiera el bloqueo exclusivo para confirmar. Tras el fallo, liberar el lector y cerrar la conexión de migración. Reabrir independientemente y comprobar que siguen presentes el marcador, la versión 1 y los datos originales. Conservar además una prueba de marcador v1 inválido y de versión futura rechazada.
 
-**Dispositivos y verificaciones de cierre.** Probar cámara y selector reales en Android e iOS, cancelación, denegación, borrado del original y reapertura en modo avión. Verificar TalkBack y VoiceOver con texto máximo. Ejecutar generación Drift cuando corresponda, regeneración de localizaciones al modificar el catálogo, formato, análisis con `--fatal-infos` y `flutter test --no-pub` sobre la implementación.
+**Cierre en Android (T12) y host.** Probar cámara y selector reales en Android, cancelación, denegación, borrado del original y reapertura en modo avión. Verificar TalkBack con texto máximo. Ejecutar generación Drift cuando corresponda, regeneración de localizaciones al modificar el catálogo, formato, análisis con `--fatal-infos` y `flutter test --no-pub` sobre la implementación.
 
 ### Trazabilidad técnica
 
@@ -143,4 +144,4 @@ Cada fila identifica los archivos futuros relativos al directorio indicado. Escr
 | RNF-03 | Semántica, ordinales y tokens táctiles | Lector de pantalla y texto máximo permiten completar el recorrido. |
 | RNF-04 | Catálogo español y tema de SPEC-001 | La apariencia elegida y los textos en español se mantienen con el dispositivo en otro idioma. |
 
-**Riesgos para la revisión.** Las fotos aumentan el tamaño de la base. La miniatura y la proyección de lista evitan cargar imágenes completas en Inicio. El canal fotográfico exige mantener dos adaptadores nativos y comprobarlos en hardware real. La validación de cámara y VoiceOver en iOS requiere un entorno de compilación compatible y acceso a un dispositivo. Antes de iniciar tareas de implementación deberá estar disponible la revisión Flutter de referencia en la rama de trabajo.
+**Riesgos para la revisión.** Las fotos aumentan el tamaño de la base. La miniatura y la proyección de lista evitan cargar imágenes completas en Inicio. En la estabilización previa a Release v1.0, compilar el adaptador iOS con Xcode (T07) y repetir el recorrido de T12 en un iPhone con cámara, selector y VoiceOver (T13). Antes de iniciar tareas de implementación deberá estar disponible la revisión Flutter de referencia en la rama de trabajo.
