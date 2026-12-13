@@ -162,7 +162,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando.** El recorrido automatizado pasa sobre SQLite real. Las pruebas de widget comprueban semántica, y los lectores físicos se validan en T12 y T13. Ejecutar el cierre común y registrar el commit atómico.
 
-- [ ] **T12 — Validar el recorrido offline en Android con TalkBack** · 35 min · [RF-04] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
+- [x] **T12 — Validar el recorrido offline en Android con TalkBack** · 35 min · [RF-04] [RF-05] [RF-06] [RF-07] [RF-09] [RF-10] [RNF-01] [RNF-02] [RNF-03] [RNF-04]
 
   **Depende de.** T11 y un teléfono Android con cámara y TalkBack.
 
@@ -171,6 +171,17 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
   **Pruebas primero.** Ejecutar los casos nativos de T06 y el recorrido de aceptación con cámara, selector y fotos disponibles localmente. En modo avión, dar de alta, consultar, cambiar y quitar la foto, cancelar una selección y comprobar los mensajes de fallo aplicables. Borrar el original de prueba y reabrir. Verificar texto máximo, orden y anuncios con TalkBack.
 
   **Verificación.** Registrar revisión, dispositivo, versión del sistema y resultado de cada caso. Comprobar los estados de formulario y la última versión confirmada al interrumpir y reabrir.
+
+  **Evidencia de aceptación.** Se compiló e instaló la revisión `5e899fc553e11ae6e60ad8601b8ba97d605d3361` en un ALT LX3 con Android 14 (API 34). La persona que realizó el recorrido manual confirmó los seis casos del checklist, sin incidencias reportadas. El formato y el análisis estático pasaron, al igual que las 150 pruebas de la suite de host.
+
+  | Caso | Resultado manual confirmado |
+  |---|---|
+  | Inicio y alta | Conforme. Inicio vacío, alta y avisos de campos obligatorios, incluida la especie «Otra». |
+  | Cámara y selector | Conforme. Captura y selección local en modo avión, vista previa, cancelación y mensajes de fallo aplicables. |
+  | Guardado, orden y consulta | Conforme. Alta única, fichas independientes y lectura de los ordinales de las dos mascotas homónimas. |
+  | Edición, descarte y retorno | Conforme. Cambio y retirada de foto, conservación del borrador al seguir editando y retorno al destino previsto tras guardar o descartar. |
+  | Persistencia e interrupción | Conforme. Recuperación de los datos y la foto confirmados al reabrir, incluso después de borrar el original, e integridad tras interrumpir el recorrido. |
+  | Foco, anuncios y texto | Conforme. Orden de foco y controles alcanzables con texto máximo, anuncios en español con Android en inglés y recorrido en Claro y Oscuro. |
 
   **Hecho cuando.** Quedan registrados los resultados del dispositivo y pasa la suite de cierre. Ejecutar el cierre común y registrar el commit atómico.
 
