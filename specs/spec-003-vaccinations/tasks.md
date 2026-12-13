@@ -184,7 +184,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Hecho cuando:** Cancelar conserva el detalle. Solo la eliminación confirmada regresa una vez al origen y los fallos permiten reintentar. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `feat(vaccinations): show vaccination details and deletion effects [SPEC-003]`.
 
-- [ ] **T15 — Presentar próximas dosis sin completar** · 30 min · [RF-08] [RF-12] [RF-16] [RF-17] [RF-18] [RNF-03] [RNF-04]
+- [x] **T15 — Presentar próximas dosis sin completar** · 30 min · [RF-08] [RF-12] [RF-16] [RF-17] [RF-18] [RNF-03] [RNF-04]
 
   **Depende de.** T12 y T14.
 
