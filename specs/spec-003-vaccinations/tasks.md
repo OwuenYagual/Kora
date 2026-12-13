@@ -224,7 +224,7 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
 
   **Evidencia de host.** Recorrido de KoraApp con archivo SQLite temporal compartido y reapertura, fallos de lectura y de escritura provocados en SQLite, y comprobaciones de semántica y reanudación con teclado, pantalla estrecha, texto al 200 %, dispositivo en inglés y ambos temas. Formato sin cambios, análisis sin incidencias y 241 pruebas aprobadas.
 
-- [ ] **T18 — Validar el recorrido offline en Android con TalkBack** · 40 min · [RF-01] [RF-06] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06]
+- [x] **T18 — Validar el recorrido offline en Android con TalkBack** · 40 min · [RF-01] [RF-06] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06]
 
   **Depende de.** T17 y un dispositivo o emulador Android con TalkBack.
 
@@ -235,6 +235,22 @@ Las tareas están en orden de dependencia. Cada casilla corresponde a un commit 
   **Verificación.** Ejecutar `flutter run -d <id_android>`. Verificar retorno al origen, persistencia tras interrupción, respuesta con historial extenso, anuncios y orden de foco, texto máximo, teclado visible, idioma distinto del español y temas claro y oscuro. Registrar revisión, dispositivo, Android, resultado por caso e incidencias.
 
   **Hecho cuando:** Hay evidencia real de cada caso y se cumplen los criterios de aceptación Android. No se exige evidencia de Apple para cerrar esta fase. Ejecutar `dart format --output=none --set-exit-if-changed .`, `dart analyze --fatal-infos` y `flutter test --no-pub`. Completar el cierre común y registrar `test(vaccinations): record Android vaccination acceptance with TalkBack [SPEC-003]`.
+
+  <a id="t18-evidencia-android"></a>
+
+  **Evidencia Android.** Revisión `942cf52`, ALT LX3 físico, Android 14 (API 34), APK de depuración instalado y abierto con `flutter run`. La persona que ejecutó la prueba manual confirmó el checklist completo («confirmado, todo correcto»). Sin incidencias reportadas. El número de entradas del historial extenso quedó sin declarar.
+
+  | Caso | Resultado confirmado |
+  |---|---|
+  | 1. Configuración de accesibilidad | Correcto en modo avión con TalkBack, Android en inglés, texto normal y máximo, teclado y temas claro y oscuro. |
+  | 2. Homónimos y regreso | Correctos los ordinales, el aislamiento y el retorno a Inicio o a la ficha según el acceso. |
+  | 3. Alta y duplicado | Correctos el aviso de fecha inválida, el alta única, la revisión y el guardado deliberado con ordinales. |
+  | 4. Previsión y vínculo | Correctos el acceso desde la ficha, la cancelación, la selección y la distinción de fecha prevista y real. |
+  | 5. Edición e interrupción | Correctos el borrador y el foco al volver, el descarte y la edición confirmada. |
+  | 6. Eliminación y reapertura | Correctos el aviso, la cancelación, la restauración de la previsión y la persistencia offline. |
+  | 7. Historial extenso y foco | Correctos el desplazamiento, el orden de foco, el acceso a acciones y los anuncios de estado. |
+
+  **Evidencia de host.** Formato sin cambios, análisis sin incidencias y 241 pruebas aprobadas antes del despliegue.
 
 - [~] **T19 — Validar el recorrido offline en iOS con VoiceOver** · 40 min · [RF-01] [RF-06] [RF-10] [RF-15] [RF-16] [RF-17] [RF-18] [RNF-01] [RNF-02] [RNF-03] [RNF-04] [RNF-05] [RNF-06] · **Diferida a Release v1.0**
 
